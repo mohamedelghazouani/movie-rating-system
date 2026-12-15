@@ -1,0 +1,2 @@
+-- 02_seed.sql : jeu de donnees de test
+-- Responsable : membre A

@@ -1,0 +1,2 @@
+-- 03_queries.sql : requetes principales (affichage, recherche, moyenne, classement)
+-- Responsable : membre A
