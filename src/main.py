@@ -22,6 +22,7 @@ evaluer_film, afficher_meilleurs_films = importer(
 )
 
 
+
 def afficher_menu():
     print("\n================================")
     print(" MOVIE RATING SYSTEM")
