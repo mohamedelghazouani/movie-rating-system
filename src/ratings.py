@@ -2,7 +2,7 @@
 import oracledb
 
 from db import get_connection
-from utils import saisir_entier
+from utils import saisir_entier, saisir_nombre
 
 
 def _afficher_liste(titre_section, lignes, formater):
@@ -54,7 +54,7 @@ def evaluer_film():
                 break
             print("Identifiant film inconnu.")
 
-        note = saisir_entier("Note (1 a 5) : ", 1, 5)
+        note = saisir_nombre("Note (1 a 5, ex: 2.3) : ", 1, 5)
         commentaire = input("Commentaire (facultatif) : ").strip() or None
 
         with conn.cursor() as cur:

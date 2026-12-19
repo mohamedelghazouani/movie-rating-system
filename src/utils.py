@@ -21,6 +21,23 @@ def saisir_entier(message, minimum=None, maximum=None):
             return n
 
 
+def saisir_nombre(message, minimum=None, maximum=None):
+    """Demande un nombre (entier ou decimal, ex: 2.3)."""
+    while True:
+        valeur = input(message).strip().replace(",", ".")
+        try:
+            n = float(valeur)
+        except ValueError:
+            print("Veuillez entrer un nombre valide (ex: 2.3).")
+            continue
+        if minimum is not None and n < minimum:
+            print(f"La valeur doit etre superieure ou egale a {minimum}.")
+        elif maximum is not None and n > maximum:
+            print(f"La valeur doit etre inferieure ou egale a {maximum}.")
+        else:
+            return n
+
+
 def saisir_texte(message):
     """Demande un texte non vide."""
     while True:
