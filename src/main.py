@@ -1,6 +1,5 @@
 """main.py : menu principal en console. Responsable : Daoud."""
 import importlib
-from ajout_film import get_all_genres, add_film
 from utils import saisir_entier, pause
 
 
