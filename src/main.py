@@ -1,19 +1,26 @@
 """main.py : menu principal en console. Responsable : Daoud."""
+import importlib
+
 from utils import saisir_entier, pause
 
-# Fonctions des autres membres : le menu reste utilisable tant qu'elles ne sont pas mergees
-try:
-    from films import afficher_films, rechercher_film
-except ImportError:
-    afficher_films = rechercher_film = None
-try:
-    from ajout_film import ajouter_film
-except ImportError:
-    ajouter_film = None
-try:
-    from ratings import evaluer_film, afficher_meilleurs_films
-except ImportError:
-    evaluer_film = afficher_meilleurs_films = None
+
+def importer(module, noms):
+    """Importe des fonctions d'un module. Si ca echoue, affiche la raison."""
+    try:
+        mod = importlib.import_module(module)
+        return [getattr(mod, nom) for nom in noms]
+    except (ImportError, AttributeError) as e:
+        print(f"[Info] Module '{module}' indisponible : {e}")
+        return [None] * len(noms)
+
+
+afficher_films, rechercher_film = importer(
+    "films", ["afficher_films", "rechercher_film"]
+)
+(ajouter_film,) = importer("ajout_film", ["ajouter_film"])
+evaluer_film, afficher_meilleurs_films = importer(
+    "ratings", ["evaluer_film", "afficher_meilleurs_films"]
+)
 
 
 def afficher_menu():
@@ -30,6 +37,7 @@ def afficher_menu():
 
 
 def lancer(fonction, nom):
+    """Execute une fonctionnalite si elle est disponible."""
     if fonction is None:
         print(f"La fonctionnalite '{nom}' n'est pas encore disponible.")
     else:
@@ -60,5 +68,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
