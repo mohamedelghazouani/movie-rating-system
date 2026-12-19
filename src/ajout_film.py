@@ -1,14 +1,15 @@
-"""films_ajout.py : ajout d'un film dans Oracle. Responsable : Daoud.
+"""ajout_film.py : ajout d'un film dans Oracle. Responsable : Daoud.
 
-Ce fichier est AUTONOME : il ne depend que de db.py (connexion Oracle).
-Il n'a besoin ni de films.py, ni de ratings.py, ni de utils.py.
+Depend de : db.py (connexion Oracle) et utils.py (saisies).
+Ne depend PAS de films.py ni de ratings.py.
 """
 import oracledb
 
 from db import get_connection
+from utils import saisir_entier, saisir_texte, saisir_liste_ids
 
 
-# ---------- Requetes SQL ----------
+# ---------- Requetes SQL (retournent des donnees, aucun print) ----------
 
 def get_all_genres(conn):
     """Retourne [(id_genre, libelle_genre), ...]"""
@@ -38,33 +39,6 @@ def add_film(conn, titre, annee, genre_ids):
     return film_id
 
 
-# ---------- Saisies ----------
-
-def _lire_titre():
-    while True:
-        titre = input("Titre du film : ").strip()
-        if titre:
-            return titre
-        print("Le titre ne peut pas etre vide.")
-
-
-def _lire_annee():
-    while True:
-        saisie = input("Annee de sortie (1888-2100) : ").strip()
-        if saisie.isdigit() and 1888 <= int(saisie) <= 2100:
-            return int(saisie)
-        print("Annee invalide. Entrez un nombre entre 1888 et 2100.")
-
-
-def _lire_genres(ids_valides):
-    while True:
-        saisie = input("Choisir les genres (ex : 1,2) : ").strip()
-        morceaux = [m.strip() for m in saisie.split(",") if m.strip()]
-        if morceaux and all(m.isdigit() and int(m) in ids_valides for m in morceaux):
-            return sorted({int(m) for m in morceaux})
-        print("Identifiants invalides. Tapez les numeros de la liste, separes par des virgules.")
-
-
 # ---------- Option 3 du menu ----------
 
 def ajouter_film():
@@ -81,13 +55,14 @@ def ajouter_film():
             print("Aucun genre en base : executez d'abord 02_seed.sql.")
             return
 
-        titre = _lire_titre()
-        annee = _lire_annee()
+        titre = saisir_texte("Titre du film : ")
+        annee = saisir_entier("Annee de sortie (1888-2100) : ", 1888, 2100)
 
         print("Genres disponibles :")
         for id_g, libelle in genres:
             print(f"  {id_g}. {libelle}")
-        choix = _lire_genres({id_g for id_g, _ in genres})
+        choix = saisir_liste_ids("Choisir les genres (ex : 1,2) : ",
+                                 {id_g for id_g, _ in genres})
 
         film_id = add_film(conn, titre, annee, choix)
         print(f"Film ajoute avec succes (id {film_id}).")

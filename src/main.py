@@ -1,10 +1,17 @@
-"""main.py : menu principal en console. Responsable : Daoud."""
+"""main.py : menu principal en console. Responsable : Daoud.
+
+Lancer : python src/main.py
+Chaque option du menu appelle une fonction d'un autre fichier.
+Si ce fichier n'existe pas encore, l'option affiche "pas encore disponible".
+"""
 import importlib
+
 from utils import saisir_entier, pause
 
 
 def importer(module, noms):
-    """Importe des fonctions d'un module. Si ca echoue, affiche la raison."""
+    """Importe des fonctions d'un module. Si ca echoue, affiche la raison.
+    (Cette fonction doit etre definie AVANT les lignes qui l'utilisent.)"""
     try:
         mod = importlib.import_module(module)
         return [getattr(mod, nom) for nom in noms]
@@ -13,6 +20,7 @@ def importer(module, noms):
         return [None] * len(noms)
 
 
+# Le nom entre guillemets = le nom du fichier .py, sans l'extension
 afficher_films, rechercher_film = importer(
     "films", ["afficher_films", "rechercher_film"]
 )
@@ -20,7 +28,6 @@ afficher_films, rechercher_film = importer(
 evaluer_film, afficher_meilleurs_films = importer(
     "ratings", ["evaluer_film", "afficher_meilleurs_films"]
 )
-
 
 
 def afficher_menu():
