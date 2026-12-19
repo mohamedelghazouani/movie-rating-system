@@ -1,0 +1,69 @@
+% ============================================================
+% chapitres/05_requetes_sql.tex — Requêtes SQL
+% ============================================================
+\chapter{Requêtes SQL}
+
+Ce chapitre présente les requêtes SQL utilisées par l'application pour consulter, rechercher et analyser les données stockées dans la base Oracle.
+
+\section{Affichage et recherche}
+
+Les requêtes d'affichage permettent de lister les films enregistrés avec leurs informations principales. La recherche permet de retrouver un film à partir de son titre ou d'un mot-clé, par exemple avec l'opérateur \texttt{LIKE}.
+
+\begin{lstlisting}[style=sqlstyle, caption={Exemples de requêtes d'affichage et de recherche (à adapter)}, label={lst:recherche}]
+-- Afficher tous les films
+SELECT id_film, titre, annee_sortie, genre
+FROM film
+ORDER BY titre;
+
+-- Rechercher un film par mot-cle
+SELECT id_film, titre, annee_sortie, genre
+FROM film
+WHERE LOWER(titre) LIKE LOWER('%' || :mot_cle || '%');
+\end{lstlisting}
+
+\todo{Remplacer par les requêtes SQL finales réellement utilisées dans l'application.}
+
+\section{Jointures}
+
+Les jointures permettent de relier les films, les utilisateurs et les notes. Elles sont utiles pour afficher les évaluations avec le nom de l'utilisateur et le titre du film.
+
+\begin{lstlisting}[style=sqlstyle, caption={Exemple de jointure (à adapter)}, label={lst:join}]
+SELECT u.nom, f.titre, n.note, n.commentaire
+FROM note n
+JOIN utilisateur u ON u.id_utilisateur = n.id_utilisateur
+JOIN film f ON f.id_film = n.id_film
+ORDER BY f.titre;
+\end{lstlisting}
+
+\todo{Adapter la requête aux noms de colonnes du schéma final.}
+
+\section{Agrégations et regroupements}
+
+Les fonctions d'agrégation permettent de calculer des indicateurs sur les évaluations, comme le nombre de notes ou la note moyenne d'un film. Le regroupement se fait avec \texttt{GROUP BY}.
+
+\begin{lstlisting}[style=sqlstyle, caption={Exemple d'agrégation (à adapter)}, label={lst:avg}]
+SELECT f.id_film, f.titre,
+       COUNT(n.id_note) AS nombre_notes,
+       AVG(n.note)      AS note_moyenne
+FROM film f
+LEFT JOIN note n ON n.id_film = f.id_film
+GROUP BY f.id_film, f.titre;
+\end{lstlisting}
+
+\todo{Vérifier la requête avec les données de test et l'adapter au schéma final.}
+
+\section{Classement par note moyenne}
+
+Le classement des films les mieux notés est calculé directement dans Oracle à l'aide d'une agrégation, d'un regroupement et d'un tri décroissant sur la moyenne.
+
+\begin{lstlisting}[style=sqlstyle, caption={Classement des films par note moyenne (à adapter)}, label={lst:ranking}]
+SELECT f.id_film, f.titre,
+       ROUND(AVG(n.note), 2) AS note_moyenne,
+       COUNT(n.id_note)      AS nombre_notes
+FROM film f
+JOIN note n ON n.id_film = f.id_film
+GROUP BY f.id_film, f.titre
+ORDER BY note_moyenne DESC, nombre_notes DESC;
+\end{lstlisting}
+
+\todo{Confirmer le choix JOIN/LEFT JOIN selon le comportement souhaité (films sans note inclus ou non).}

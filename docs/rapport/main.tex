@@ -1,0 +1,55 @@
+% ============================================================
+% main.tex — Document principal (rapport de mini-projet)
+% Compilation : latexmk -pdf main.tex
+% ============================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{preambule}
+
+\begin{document}
+
+% -------------------- Page de garde --------------------
+\pagenumbering{Alph}
+\hypersetup{pageanchor=false}
+\input{pages/page_garde}
+\cleardoublepage
+
+% -------------------- Pages liminaires (chiffres romains) --------------------
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{pages/remerciements}
+\cleardoublepage
+
+\input{pages/resume}
+\cleardoublepage
+
+\tableofcontents
+\cleardoublepage
+
+\listoffigures
+\cleardoublepage
+
+\listoftables
+\cleardoublepage
+
+\lstlistoflistings
+\cleardoublepage
+
+% -------------------- Corps du rapport (chiffres arabes) --------------------
+\pagenumbering{arabic}
+
+\input{chapitres/01_introduction}
+\input{chapitres/02_contexte_objectifs}
+\input{chapitres/03_conception_bdd}
+\input{chapitres/04_creation_oracle}
+\input{chapitres/05_requetes_sql}
+\input{chapitres/06_application_python}
+\input{chapitres/07_organisation_equipe}
+\input{chapitres/08_tests_resultats}
+\input{chapitres/09_conclusion}
+
+% -------------------- Annexes --------------------
+\appendix
+\input{annexes/annexe_a_scripts}
+
+\end{document}

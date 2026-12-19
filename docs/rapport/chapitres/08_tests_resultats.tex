@@ -1,0 +1,65 @@
+% ============================================================
+% chapitres/08_tests_resultats.tex — Tests et résultats
+% ============================================================
+\chapter{Tests et résultats}
+
+Ce chapitre présente les scénarios de test prévus pour valider l'application, ainsi que les points de vérification de la cohérence des données.
+
+\section{Scénarios de test}
+
+Les tests visent à vérifier les fonctionnalités principales du menu, la bonne exécution des requêtes SQL et la gestion des cas d'erreur.
+
+\begin{table}[H]
+    \centering
+    \caption{Scénarios de test prévus}
+    \label{tab:tests}
+    \begin{tabularx}{\textwidth}{@{}p{0.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X p{2.3cm}@{}}
+        \toprule
+        \textbf{ID} & \textbf{Sc?nario} & \textbf{R?sultat attendu} & \textbf{Statut} \\
+        \midrule
+        T1 & Afficher la liste des films & La liste des films présents en base s'affiche correctement. & \todo{À exécuter} \\
+        T2 & Rechercher un film par mot-clé & Les films correspondants au mot-clé sont affichés. & \todo{À exécuter} \\
+        T3 & Ajouter un nouveau film & Le film est inséré dans Oracle et apparaît dans la liste. & \todo{À exécuter} \\
+        T4 & Évaluer un film (note valide) & La note est enregistrée avec l'utilisateur et le film choisis. & \todo{À exécuter} \\
+        T5 & Saisir une note invalide (ex. 0 ou 6) & L'application refuse la saisie et redemande une valeur valide. & \todo{À exécuter} \\
+        T6 & Afficher les films les mieux notés & Le classement est trié par note moyenne décroissante. & \todo{À exécuter} \\
+        T7 & Quitter l'application & La connexion est fermée proprement et le programme se termine. & \todo{À exécuter} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Captures d'écran}
+
+Des captures d'écran doivent illustrer l'exécution de l'application (menu principal, ajout de film, évaluation, classement, cas d'erreur).
+
+% --- Modèle de figure (à copier/adapter) ---
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{figures/capture_menu.png}
+    \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering \todo{Insérer une capture du menu principal (figures/capture\_menu.png).}}}
+    \caption{Exemple de capture d'écran du menu principal}
+    \label{fig:capture-menu}
+\end{figure}
+
+\todo{Ajouter les captures réelles (menu, recherche, ajout, évaluation, classement).}
+
+\section{Vérification de la cohérence des données}
+
+La cohérence des données est vérifiée à plusieurs niveaux :
+\begin{itemize}
+    \item \textbf{Côté base de données} : contraintes \texttt{PRIMARY KEY}, \texttt{FOREIGN KEY}, \texttt{NOT NULL} et \texttt{CHECK} (note entre 1 et 5).
+    \item \textbf{Côté application} : validation des saisies utilisateur avant l'exécution des requêtes.
+    \item \textbf{Côté SQL} : requêtes de contrôle pour vérifier l'insertion des films/notes et le calcul des moyennes.
+\end{itemize}
+
+\begin{lstlisting}[style=sqlstyle, caption={Exemples de requêtes de contrôle (à adapter)}, label={lst:verif}]
+-- Verifier les notes enregistrees
+SELECT * FROM note ORDER BY id_note;
+
+-- Verifier les moyennes par film
+SELECT id_film, AVG(note) AS moyenne
+FROM note
+GROUP BY id_film;
+\end{lstlisting}
+
+\todo{Compléter avec les résultats de vérification réels après exécution des tests.}

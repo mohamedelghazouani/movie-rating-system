@@ -1,0 +1,187 @@
+% ============================================================
+% preambule.tex — Packages, réglages et commandes personnalisées
+% ============================================================
+
+% --- Encodage et langue (pdflatex) ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{csquotes}
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+
+% --- Mise en page ---
+\usepackage[a4paper, margin=2.5cm, headheight=25pt]{geometry}
+\setlength{\headheight}{25pt}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.4em}
+
+% --- Graphismes et couleurs ---
+\usepackage{graphicx}
+\usepackage{xcolor}
+\definecolor{accentblue}{RGB}{16, 52, 100}   % bleu foncé unique (accent)
+\definecolor{todoyellow}{RGB}{255, 248, 180}
+\definecolor{todored}{RGB}{160, 30, 30}
+\definecolor{codegray}{RGB}{245, 245, 245}
+\definecolor{codeframe}{RGB}{200, 200, 200}
+\definecolor{codecomment}{RGB}{70, 110, 70}
+\definecolor{codekeyword}{RGB}{16, 52, 100}
+\definecolor{codestring}{RGB}{140, 60, 30}
+
+% --- Tableaux, figures, listes ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\setlist{itemsep=0.2em, topsep=0.4em}
+
+% --- Schémas (disponible si besoin) ---
+\usepackage{tikz}
+
+% --- Listings (code SQL / Python) ---
+\usepackage{listings}
+\lstdefinestyle{base}{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codegray},
+    frame=single,
+    rulecolor=\color{codeframe},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    keepspaces=true,
+    columns=fullflexible,
+    xleftmargin=1.5em,
+    framexleftmargin=1.2em,
+    extendedchars=true,
+    inputencoding=utf8,
+    literate=
+        {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+        {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
+        {î}{{\^i}}1 {ï}{{\"i}}1
+        {ô}{{\^o}}1 {ö}{{\"o}}1
+        {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+        {ç}{{\c{c}}}1
+        {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1 {Ë}{{\"E}}1
+        {À}{{\`A}}1 {Â}{{\^A}}1
+        {Î}{{\^I}}1 {Ï}{{\"I}}1
+        {Ô}{{\^O}}1
+        {Ù}{{\`U}}1 {Û}{{\^U}}1 {Ü}{{\"U}}1
+        {Ç}{{\c{C}}}1
+        {'}{{'}}1 {`}{{\`{}}}1
+}
+\lstdefinestyle{sqlstyle}{
+    style=base,
+    language=SQL,
+    keywordstyle=\color{codekeyword}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{codestring},
+    morekeywords={NUMBER, VARCHAR2, REFERENCES, CONSTRAINT, SEQUENCE, TRIGGER, SYSDATE}
+}
+\lstdefinestyle{pythonstyle}{
+    style=base,
+    language=Python,
+    keywordstyle=\color{codekeyword}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{codestring},
+    morekeywords={self, as, with, True, False, None}
+}
+\lstset{style=base}
+\renewcommand{\lstlistingname}{Extrait de code}
+\renewcommand{\lstlistlistingname}{Liste des extraits de code}
+
+% --- Titres (sobres, accent bleu foncé) ---
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]
+    {\normalfont\huge\bfseries\color{accentblue}}
+    {\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+\titleformat{\section}
+    {\normalfont\Large\bfseries\color{accentblue}}
+    {\thesection}{0.8em}{}
+\titleformat{\subsection}
+    {\normalfont\large\bfseries\color{accentblue}}
+    {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+    {\normalfont\normalsize\bfseries\color{accentblue}}
+    {\thesubsubsection}{0.6em}{}
+
+% --- En-t?tes et pieds de page ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{accentblue}\TitreCourt}
+\fancyhead[R]{\small\color{accentblue}\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{accentblue}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+
+% --- Hyperliens (discrets) et métadonnées PDF ---
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+    pdftitle={Développement d'une application de gestion et d'évaluation de films avec Python et Oracle},
+    pdfauthor={ELGHAZOUANI Mohamed, EL JANDOUZ Daoud, NACHAT Ilyass},
+    pdfsubject={Mini-projet IBDA -- Movie Rating System},
+    pdfkeywords={Python, Oracle, SQL, base de données, films, évaluation},
+    pdfcreator={LaTeX},
+    colorlinks=false
+}
+\usepackage{bookmark}
+
+% ============================================================
+% Commandes personnalisées (définies une seule fois)
+% ============================================================
+\newcommand{\TitreProjet}{Développement d'une application de gestion et d'évaluation de films avec Python et Oracle}
+\newcommand{\TitreCourt}{Movie Rating System}
+\newcommand{\SousTitreProjet}{Movie Rating System}
+\newcommand{\Module}{IBDA}
+\newcommand{\TypeProjet}{Mini-projet}
+\newcommand{\Filiere}{SID}
+\newcommand{\Etablissement}{École Nationale de l'Intelligence Artificielle et du Digital, Berkane}
+\newcommand{\Niveau}{1\textsuperscript{re} année cycle d'ingénieur}
+\newcommand{\AnneeUniversitaire}{2026/2027}
+\newcommand{\Encadrante}{Pr. Houda BENHAR}
+\newcommand{\AuteurUn}{ELGHAZOUANI Mohamed}
+\newcommand{\AuteurDeux}{EL JANDOUZ Daoud}
+\newcommand{\AuteurTrois}{NACHAT Ilyass}
+\newcommand{\DateRapport}{\today}
+
+% Commande pratique pour afficher la liste des auteurs
+\newcommand{\ListeAuteurs}{%
+    \AuteurUn\\[0.3em]
+    \AuteurDeux\\[0.3em]
+    \AuteurTrois%
+}
+
+% ============================================================
+% Marqueur TODO (visible, désactivable globalement)
+% ============================================================
+% Mettre \todosfalse pour masquer tous les TODO avant le rendu final.
+\newif\iftodos
+\todostrue
+\newcommand{\todo}[1]{%
+    \iftodos
+        \par\medskip
+        \noindent\colorbox{todoyellow}{%
+            \parbox{\dimexpr\linewidth-2\fboxsep}{%
+                \textbf{\textcolor{todored}{[TODO]}}~#1%
+            }%
+        }%
+        \par\medskip
+    \fi
+}

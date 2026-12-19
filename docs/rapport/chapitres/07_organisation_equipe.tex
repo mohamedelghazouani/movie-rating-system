@@ -1,0 +1,65 @@
+% ============================================================
+% chapitres/07_contexte_objectifs.tex — Organisation du travail en équipe
+% ============================================================
+\chapter{Organisation du travail en équipe}
+
+Ce chapitre présente l'organisation humaine et technique adoptée pour réaliser le mini-projet.
+
+\section{Méthodologie (Scrum allégé)}
+
+L'équipe a adopté une organisation inspirée de Scrum allégé, adaptée à la taille du projet et à l'effectif réduit. Le travail a été découpé en petites tâches (conception, scripts SQL, développement Python, tests, rédaction) avec des points de suivi réguliers pour vérifier l'avancement et répartir les actions suivantes.
+
+Cette approche permet de livrer progressivement les fonctionnalités : d'abord la base de données, puis les requêtes SQL, ensuite l'application Python, et enfin les tests et le rapport.
+
+\todo{Préciser la cadence réelle des points de suivi et les itérations effectuées.}
+
+\section{Répartition des rôles}
+
+La répartition des rôles au sein de l'équipe est la suivante (rôles indicatifs à confirmer selon l'organisation réelle).
+
+\begin{table}[H]
+    \centering
+    \caption{Répartition des rôles dans l'équipe}
+    \label{tab:roles}
+    \begin{tabularx}{\textwidth}{@{}lX@{}}
+        \toprule
+        \textbf{Membre} & \textbf{Rôle / Responsabilités principales} \\
+        \midrule
+        \AuteurUn    & Base de données (conception SQL, scripts Oracle), coordination technique. \\
+        \AuteurDeux  & Connexion Python--Oracle, intégration des requêtes SQL dans l'application. \\
+        \AuteurTrois & Menu console, tests fonctionnels, collecte des captures et contribution au rapport. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\todo{Valider/ajuster cette répartition avec les responsabilités réellement assurées par chaque membre.}
+
+\section{Workflow Git/GitHub}
+
+Le code source et les scripts du projet sont gérés avec Git et hébergés sur GitHub. Le workflow prévu repose sur les bonnes pratiques suivantes :
+\begin{itemize}
+    \item utilisation de la branche principale (\texttt{main}) comme référence stable ;
+    \item création de branches de travail pour les évolutions ou corrections ;
+    \item commits réguliers avec des messages explicites ;
+    \item revue des changements avant intégration (pull request ou revue en équipe) ;
+    \item synchronisation fréquente pour limiter les conflits.
+\end{itemize}
+
+\todo{Décrire le workflow Git réellement utilisé (noms de branches, nombre de commits/PR, etc.).}
+
+\section{Outils utilisés}
+
+Les outils de collaboration et de développement utilisés sont :
+\begin{itemize}
+    \item \textbf{Git / GitHub} : versionnement et partage du code.
+    \item \textbf{VS Code} : édition du code Python/SQL/LaTeX.
+    \item \textbf{Oracle Database XE / SQL Developer} : gestion de la base de données et exécution des scripts SQL.
+    \item \textbf{Python + \texttt{oracledb}} : développement et exécution de l'application console.
+    \item \textbf{MiKTeX / LaTeX} : rédaction et compilation du rapport.
+\end{itemize}
+
+\section{Difficultés rencontrées}
+
+Les difficultés susceptibles d'être rencontrées dans ce type de projet incluent la configuration de l'environnement Oracle, la gestion de la connexion Python--Oracle, la cohérence des contraintes SQL et la coordination du travail en équipe.
+
+\todo{Remplacer cette section par les difficultés réellement rencontrées par l'équipe et les solutions apportées.}

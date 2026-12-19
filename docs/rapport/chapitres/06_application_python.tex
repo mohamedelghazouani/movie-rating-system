@@ -1,0 +1,95 @@
+% ============================================================
+% chapitres/06_application_python.tex — Application Python
+% ============================================================
+\chapter{Application Python}
+
+Ce chapitre décrit l'architecture prévue de l'application Python, la connexion à la base Oracle, l'utilisation de requêtes paramétrées et les fonctionnalités du menu console.
+
+\section{Architecture du code}
+
+L'application est organisée en modules afin de séparer les responsabilités et de faciliter la maintenance. La structure prévue est la suivante :
+
+\begin{itemize}
+    \item \texttt{main.py} : point d'entrée de l'application, affichage du menu principal et routage des choix utilisateur.
+    \item \texttt{db.py} : gestion de la connexion à Oracle (ouverture/fermeture de connexion).
+    \item \texttt{films.py} : fonctions liées aux films (affichage, recherche, ajout).
+    \item \texttt{ratings.py} : fonctions liées aux évaluations (saisie d'une note, enregistrement, classement).
+    \item \texttt{utils.py} : fonctions utilitaires (saisie sécurisée, affichage formaté, validations).
+    \item \texttt{config.example.py} : modèle de configuration (identifiants de connexion) à copier en \texttt{config.py}.
+\end{itemize}
+
+% --- Modèle de figure (à adapter) ---
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.75\textwidth]{figures/architecture.png}
+%     \caption{Architecture de l'application Python}
+%     \label{fig:architecture}
+% \end{figure}
+
+\todo{Ajouter un schéma simple de l'architecture (optionnel) ou ajuster la liste des modules selon le code final.}
+
+\section{Connexion avec \texttt{oracledb}}
+
+La communication entre Python et Oracle est réalisée avec la bibliothèque \texttt{oracledb}. Le module \texttt{db.py} centralise la création de la connexion à partir des paramètres définis dans le fichier de configuration (non versionné).
+
+\begin{lstlisting}[style=pythonstyle, caption={Principe de connexion à Oracle (exemple indicatif)}, label={lst:db-connection}]
+import oracledb
+from config import DB_USER, DB_PASSWORD, DB_DSN
+
+def get_connection():
+    """Ouvre et retourne une connexion Oracle."""
+    return oracledb.connect(user=DB_USER, password=DB_PASSWORD, dsn=DB_DSN)
+\end{lstlisting}
+
+\todo{Remplacer par l'implémentation réelle de \texttt{db.py} (sans exposer de secrets).}
+
+\section{Requêtes paramétrées et transactions}
+
+Les opérations d'insertion et de recherche doivent utiliser des requêtes paramétrées. Cette pratique évite la concaténation directe de valeurs saisies par l'utilisateur et améliore la sécurité et la lisibilité.
+
+\begin{lstlisting}[style=pythonstyle, caption={Exemple de requête paramétrée et transaction (indicatif)}, label={lst:param-query}]
+def ajouter_note(conn, id_utilisateur, id_film, note, commentaire):
+    sql = """
+        INSERT INTO note (id_note, id_utilisateur, id_film, note, commentaire)
+        VALUES (seq_note.NEXTVAL, :id_utilisateur, :id_film, :note, :commentaire)
+    """
+    with conn.cursor() as cursor:
+        cursor.execute(sql, {
+            "id_utilisateur": id_utilisateur,
+            "id_film": id_film,
+            "note": note,
+            "commentaire": commentaire
+        })
+    conn.commit()
+\end{lstlisting}
+
+Après une opération de modification (ajout de film, ajout d'évaluation), la transaction est validée avec \texttt{commit()}. En cas d'erreur, un \texttt{rollback()} peut être utilisé pour annuler les changements.
+
+\todo{Adapter l'exemple au schéma final (séquence, noms de colonnes, gestion rollback).}
+
+\section{Fonctionnalités du menu}
+
+Le menu principal propose l'accès aux fonctionnalités du sujet :
+\begin{enumerate}
+    \item Afficher tous les films ;
+    \item Rechercher un film ;
+    \item Ajouter un nouveau film ;
+    \item Évaluer un film ;
+    \item Afficher les films les mieux notés ;
+    \item Quitter.
+\end{enumerate}
+
+Chaque option appelle une fonction dédiée. La boucle principale continue d'afficher le menu jusqu'à ce que l'utilisateur choisisse de quitter.
+
+\todo{Décrire le menu réellement implémenté et ajouter une capture d'écran dans le chapitre Tests.}
+
+\section{Gestion des erreurs}
+
+L'application doit prendre en compte les erreurs courantes :
+\begin{itemize}
+    \item \textbf{Saisie invalide} : choix de menu hors plage, note non numérique ou hors intervalle 1--5, champs obligatoires vides.
+    \item \textbf{Erreurs Oracle} : connexion impossible, contrainte violée, identifiant inexistant.
+    \item \textbf{Ressources} : fermeture des curseurs et de la connexion, même en cas d'erreur (utilisation de \texttt{with} ou de \texttt{finally}).
+\end{itemize}
+
+Des messages clairs doivent être affichés à l'utilisateur sans exposer d'informations sensibles (mot de passe, détails internes inutiles).

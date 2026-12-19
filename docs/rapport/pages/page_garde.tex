@@ -1,0 +1,70 @@
+% ============================================================
+% pages/page_garde.tex — Page de garde
+% ============================================================
+\begin{titlepage}
+    \thispagestyle{empty}
+    % --- Logo en en-t?te de la page de garde uniquement (pleine largeur) ---
+    \IfFileExists{figures/logo_ecole.png}{%
+        \begin{tikzpicture}[remember picture,overlay]
+            \node[anchor=north west, inner sep=0pt] at (current page.north west) {%
+                \includegraphics[width=\paperwidth]{figures/logo_ecole.png}%
+            };
+        \end{tikzpicture}
+        \vspace*{2.0cm}
+    }{%
+        \vspace*{1.0cm}
+    }
+    \begin{center}
+
+        % --- Établissement et niveau ---
+        {\large \textsc{\Etablissement}}\\[0.3cm]
+        {\normalsize \Niveau}\\[0.2cm]
+        {\normalsize Fili\`ere : \Filiere}\\[0.2cm]
+        {\normalsize Année universitaire : \AnneeUniversitaire}
+
+        \vspace{0.7cm}
+
+        % --- Titre du projet ---
+        {\color{accentblue}\rule{\linewidth}{1.2pt}}\\[0.35cm]
+        {\huge\bfseries\color{accentblue} \TitreProjet \par}
+        \vspace{0.2cm}
+        {\Large\itshape \SousTitreProjet \par}
+        \vspace{0.35cm}
+        {\color{accentblue}\rule{\linewidth}{1.2pt}}
+
+        \vspace{0.7cm}
+
+        % --- Mention module / type ---
+        {\large \textbf{Module :} \Module}\\[0.15cm]
+        {\large \TypeProjet}
+
+        \vspace{0.9cm}
+
+        % --- Auteurs et encadrante ---
+        \begin{minipage}[t]{0.46\textwidth}
+            \begin{flushleft}
+                {\large\bfseries\color{accentblue} Réalisé par :}\\[0.4em]
+                {\large
+                    \AuteurUn\\[0.25em]
+                    \AuteurDeux\\[0.25em]
+                    \AuteurTrois
+                }
+            \end{flushleft}
+        \end{minipage}
+        \hfill
+        \begin{minipage}[t]{0.46\textwidth}
+            \begin{flushright}
+                {\large\bfseries\color{accentblue} Encadré par :}\\[0.6em]
+                {\large \Encadrante}
+            \end{flushright}
+        \end{minipage}
+
+        \vspace{0.9cm}
+
+        % --- Date ---
+        {\normalsize \DateRapport}
+
+        \vspace{0.2cm}
+
+    \end{center}
+\end{titlepage}

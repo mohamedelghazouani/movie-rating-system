@@ -1,0 +1,89 @@
+% ============================================================
+% chapitres/03_conception_bdd.tex — Conception de la base de données
+% ============================================================
+\chapter{Conception de la base de données}
+
+Ce chapitre présente la démarche de conception de la base de données du système \textit{Movie Rating System}, depuis le modèle conceptuel jusqu'au modèle logique relationnel.
+
+\section{Modèle conceptuel de données (MCD)}
+
+Le Modèle Conceptuel de Données (MCD) décrit les entités du système et les associations entre elles, indépendamment de l'implémentation technique. Pour le sujet de gestion et d'évaluation de films, les entités principales sont :
+\begin{itemize}
+    \item \textbf{FILM} : représente un film (identifiant, titre, année de sortie, genres/description selon le modèle retenu).
+    \item \textbf{UTILISATEUR} : représente un utilisateur pouvant évaluer des films (identifiant, nom/prénom ou pseudo selon le modèle retenu).
+    \item \textbf{NOTE} (ou association \og{}évaluer\fg{}) : représente l'évaluation d'un film par un utilisateur (note, commentaire éventuel, date éventuelle).
+\end{itemize}
+
+L'association entre \textbf{UTILISATEUR} et \textbf{FILM} exprime le fait qu'un utilisateur peut évaluer plusieurs films et qu'un film peut être évalué par plusieurs utilisateurs. Chaque évaluation porte une note comprise entre 1 et 5.
+
+% --- Modèle de figure (à adapter) ---
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{figures/mcd.png}
+    \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering \todo{Insérer le schéma MCD fourni dans le sujet (figures/mcd.png).}}}
+    \caption{Modèle conceptuel de données (MCD)}
+    \label{fig:mcd}
+\end{figure}
+
+\section{Règles de passage du MCD au MLD}
+
+La traduction du MCD en Modèle Logique de Données (MLD) relationnel suit les règles classiques :
+\begin{itemize}
+    \item Chaque entité devient une relation (table) ; ses attributs deviennent des colonnes.
+    \item L'identifiant d'une entité devient la clé primaire de la relation.
+    \item Une association de type 1,N / 1,1 se traduit par une clé étrangère placée du côté du N.
+    \item Une association de type N,N se traduit par une table de jonction contenant les clés étrangères des deux entités, qui forment (selon le cas) une clé primaire composée ou sont accompagnées d'un identifiant propre.
+    \item Les attributs portés par une association (par exemple la note et le commentaire) sont placés dans la table issue de l'association.
+\end{itemize}
+
+\section{Modèle logique de données (MLD)}
+
+Le MLD obtenu décrit les tables relationnelles, leurs colonnes et leurs clés. À titre indicatif, la structure logique attendue pour ce projet est la suivante (à adapter au MCD exact du sujet) :
+
+\begin{itemize}
+    \item \textbf{UTILISATEUR}(\underline{id\_utilisateur}, nom, prenom, \ldots)
+    \item \textbf{FILM}(\underline{id\_film}, titre, annee\_sortie, genre, \ldots)
+    \item \textbf{NOTE}(\underline{id\_note}, \#id\_utilisateur, \#id\_film, note, commentaire, \ldots)
+\end{itemize}
+
+Les attributs soulignés désignent les clés primaires et les attributs précédés de \# désignent les clés étrangères.
+
+% --- Modèle de figure (à adapter) ---
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{figures/mld.png}
+    \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering \todo{Insérer le schéma MLD (figures/mld.png).}}}
+    \caption{Modèle logique de données (MLD)}
+    \label{fig:mld}
+\end{figure}
+
+\section{Clés primaires et clés étrangères}
+
+Les clés primaires identifient de manière unique chaque enregistrement d'une table. Les clés étrangères assurent les liens entre les tables et garantissent la cohérence référentielle.
+
+\begin{table}[H]
+    \centering
+    \caption{Clés primaires et étrangères (structure indicative)}
+    \label{tab:cles}
+    \begin{tabularx}{\textwidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Table} & \textbf{Clé primaire} & \textbf{Clé(s) étrangère(s)} \\
+        \midrule
+        UTILISATEUR & id\_utilisateur & --- \\
+        FILM & id\_film & --- \\
+        NOTE & id\_note & id\_utilisateur $\rightarrow$ UTILISATEUR(id\_utilisateur), id\_film $\rightarrow$ FILM(id\_film) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\todo{Ajuster ce tableau selon le MLD final réellement retenu (noms de colonnes, clé composée éventuelle pour NOTE, etc.).}
+
+\section{Contraintes d'intégrité}
+
+Les contraintes d'intégrité permettent de garantir la qualité et la cohérence des données :
+\begin{itemize}
+    \item \textbf{Intégrité d'entité} : chaque table possède une clé primaire non nulle et unique.
+    \item \textbf{Intégrité référentielle} : les clés étrangères de la table NOTE référencent des lignes existantes dans UTILISATEUR et FILM.
+    \item \textbf{Intégrité de domaine} : la note doit être comprise entre 1 et 5 (\texttt{CHECK (note BETWEEN 1 AND 5)}). Les champs obligatoires sont déclarés \texttt{NOT NULL}.
+    \item \textbf{Contraintes métier} : une évaluation est associée à un utilisateur et à un film existants ; les types et tailles des colonnes (VARCHAR2, NUMBER) sont choisis selon les données attendues.
+\end{itemize}

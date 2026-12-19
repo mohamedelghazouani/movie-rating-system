@@ -1,0 +1,27 @@
+# Fichiers auxiliaires LaTeX
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.lol
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+
+# Dossier de sortie latexmk
+build/
+
+# Fichiers temporaires éditeurs/OS
+*.bak
+*.tmp
+Thumbs.db
+.DS_Store

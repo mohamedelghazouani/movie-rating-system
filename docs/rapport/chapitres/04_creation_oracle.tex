@@ -1,0 +1,49 @@
+% ============================================================
+% chapitres/04_creation_oracle.tex — Création de la base sous Oracle
+% ============================================================
+\chapter{Création de la base sous Oracle}
+
+Ce chapitre décrit la mise en place de la base de données sous Oracle : création des tables, définition des contraintes et insertion d'un jeu de données de test.
+
+\section{Scripts de création des tables}
+
+Les tables sont créées dans un ordre compatible avec les dépendances référentielles : les tables référencées (UTILISATEUR, FILM) doivent exister avant la table NOTE qui porte les clés étrangères.
+
+Les types de données Oracle utilisés sont notamment \texttt{NUMBER} pour les identifiants et les notes, et \texttt{VARCHAR2} pour les champs textuels (titre, nom, commentaire, genre). Les contraintes sont nommées de manière explicite afin de faciliter la maintenance.
+
+% --- Modèle d'extrait de code (à décommenter/adapter) ---
+% \lstinputlisting[style=sqlstyle, caption={Script de création des tables}, label={lst:create-tables}]{code/01_schema.sql}
+
+\begin{lstlisting}[style=sqlstyle, caption={Exemple de structure de table (à adapter au schéma final)}, label={lst:create-table-exemple}]
+-- Exemple indicatif : a adapter au MLD final
+CREATE TABLE film (
+    id_film      NUMBER        CONSTRAINT pk_film PRIMARY KEY,
+    titre        VARCHAR2(200) CONSTRAINT nn_film_titre NOT NULL,
+    annee_sortie NUMBER(4),
+    genre        VARCHAR2(100)
+);
+\end{lstlisting}
+
+\todo{Remplacer l'exemple par le script SQL réel de création des tables (01\_schema.sql) et l'importer avec \texttt{\textbackslash lstinputlisting}.}
+
+\section{Contraintes}
+
+Les contraintes définies dans les scripts garantissent la cohérence des données :
+\begin{itemize}
+    \item \textbf{PRIMARY KEY} : identifie chaque film, utilisateur et évaluation.
+    \item \textbf{FOREIGN KEY} : relie une note à un utilisateur et à un film existants.
+    \item \textbf{NOT NULL} : impose la présence des champs obligatoires (titre, note, clés étrangères, etc.).
+    \item \textbf{CHECK} : limite la note à l'intervalle 1--5.
+    \item \textbf{UNIQUE} (si retenu) : peut empêcher des doublons selon la règle métier choisie (par exemple une seule note par utilisateur et par film).
+\end{itemize}
+
+\todo{Lister les contraintes effectivement définies dans le script final.}
+
+\section{Jeu de données de test}
+
+Un jeu de données de test est inséré pour vérifier le bon fonctionnement de la base et des requêtes. Il comprend quelques utilisateurs, quelques films et plusieurs évaluations permettant de tester les jointures et le calcul des moyennes.
+
+% --- Modèle d'extrait de code (à décommenter/adapter) ---
+% \lstinputlisting[style=sqlstyle, caption={Script d'insertion des données de test}, label={lst:insert-data}]{code/02_seed.sql}
+
+\todo{Insérer le script réel de données de test (02\_seed.sql) et décrire brièvement les données insérées.}
