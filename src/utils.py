@@ -1,6 +1,10 @@
 """utils.py : fonctions de saisie et de validation. Responsable : Daoud."""
 from datetime import date
 
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 def saisir_texte(message, obligatoire=True, max_len=None):
     """Demande un texte. Redemande tant qu'il est vide (si obligatoire) ou trop long."""
     while True:
