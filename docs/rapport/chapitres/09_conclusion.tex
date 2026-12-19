@@ -1,32 +1,24 @@
 % ============================================================
-% chapitres/09_conclusion.tex — Conclusion et perspectives
+% chapitres/09_conclusion.tex -- Conclusion et perspectives
 % ============================================================
 \chapter{Conclusion et perspectives}
 
-Ce chapitre conclut le rapport en dressant le bilan du mini-projet, en évoquant les difficultés et en proposant des pistes d'amélioration.
-
 \section{Bilan}
 
-Ce mini-projet a permis de mettre en pratique les principales notions du module \Module{} : modélisation des données, passage du MCD au MLD, création d'une base Oracle avec contraintes d'intégrité, écriture de requêtes SQL et développement d'une application console Python connectée à la base.
+Ce mini-projet a permis de concevoir et de réaliser une application console \textit{Movie Rating System} en Python connectée à une base de données Oracle. Le travail a couvert la modélisation (MCD/MLD), la création du schéma relationnel sous Oracle (tables, clés primaires/étrangères, contraintes), l'écriture de requêtes SQL (jointures, agrégations, recherche) et l'implémentation d'un menu Python utilisant des requêtes paramétrées.
 
-La structure du projet sépare clairement les responsabilités : scripts SQL pour la base de données, modules Python pour la logique applicative, et rapport LaTeX pour la documentation. Cette organisation facilite la compréhension du travail et sa maintenance.
-
-\todo{Compléter le bilan avec les fonctionnalités effectivement réalisées et validées.}
+La version complète du code source livre les fonctionnalités principales demandées : affichage des films, recherche par mot-clé, ajout d'un film avec genres, évaluation d'un film (note/commentaire) et classement des films par moyenne.
 
 \section{Difficultés}
 
-Les principales difficultés liées à ce projet concernent généralement la prise en main d'Oracle, la configuration du pilote \texttt{oracledb}, la bonne définition des contraintes d'intégrité et la coordination du travail en équipe.
-
-\todo{Décrire les difficultés réellement rencontrées (techniques, organisationnelles) et les solutions mises en place.}
+Les principales difficultés rencontrées concernent la prise en main d'Oracle et de la connexion Python--Oracle, ainsi que l'organisation du travail collaboratif. L'équipe a notamment eu des difficultés à s'adapter au travail avec Git/GitHub et à travailler en même temps sur le même dépôt (gestion des branches, synchronisation et conflits de fusion). Une meilleure répartition des tâches et des synchronisations régulières ont permis de limiter ces problèmes.
 
 \section{Améliorations possibles}
 
-Plusieurs améliorations peuvent être envisagées :
+Plusieurs évolutions peuvent être envisagées :
 \begin{itemize}
-    \item ajouter une interface graphique (web ou desktop) à la place du menu console ;
-    \item mettre en place une authentification des utilisateurs ;
-    \item empêcher ou gérer les doublons d'évaluation selon une règle métier (une note par utilisateur/film) ;
-    \item enrichir le modèle (réalisateurs, acteurs, catégories multiples, dates d'évaluation) ;
-    \item ajouter des tests automatisés et une gestion plus avancée des erreurs ;
-    \item améliorer l'affichage des résultats (pagination, filtres, export).
+    \item \textbf{Fonctionnalités} : modification/suppression de films et d'évaluations, gestion des comptes utilisateurs, filtrage par genre/année.
+    \item \textbf{Interface} : interface graphique ou application web (en conservant la même base Oracle).
+    \item \textbf{Qualité logicielle} : ajout de tests automatisés, journalisation, gestion plus fine des exceptions.
+    \item \textbf{Base de données} : vues, procédures stockées, index supplémentaires selon le volume de données.
 \end{itemize}

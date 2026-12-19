@@ -1,0 +1,37 @@
+% ============================================================
+% annexes/annexe_b_mcd_mld.tex -- Annexe B : MCD / MLD
+% ============================================================
+\chapter{MCD et MLD}
+
+\section{Modèle conceptuel de données (MCD)}
+
+La figure~\ref{fig:mcd-annexe} rappelle le MCD utilisé pour la conception.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/MCD.png}
+    \caption{MCD (rappel)}
+    \label{fig:mcd-annexe}
+\end{figure}
+
+\section{Modèle logique de données (MLD)}
+
+Le MLD relationnel correspondant (version implémentée dans les scripts SQL) est le suivant :
+
+\begin{itemize}
+    \item \textbf{GENRE}(\underline{id\_genre}, libelle\_genre)
+    \item \textbf{FILM}(\underline{id\_film}, titre, annee\_sortie)
+    \item \textbf{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre})
+    \item \textbf{UTILISATEUR}(\underline{id\_utilisateur}, nom\_utilisateur, email)
+    \item \textbf{NOTE}(\underline{id\_note}, valeur\_note, commentaire, date\_publication,\\
+          \hspace*{1.8em}\#id\_film, \#id\_utilisateur)
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/MLD.png}
+    \caption{MLD (rappel)}
+    \label{fig:mld-annexe}
+\end{figure}
+
+\noindent\textit{Remarque :} une version MLD vectoriel avec cardinalités peut être ajoutée si l'enseignant exige un format graphique spécifique (voir \texttt{A\_COMPLETER.md}).

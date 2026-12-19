@@ -42,6 +42,7 @@
 
 % --- Schémas (disponible si besoin) ---
 \usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
 
 % --- Listings (code SQL / Python) ---
 \usepackage{listings}
@@ -115,7 +116,7 @@
     {\normalfont\normalsize\bfseries\color{accentblue}}
     {\thesubsubsection}{0.6em}{}
 
-% --- En-t?tes et pieds de page ---
+% --- En-têtes et pieds de page ---
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
@@ -173,7 +174,7 @@
 % ============================================================
 % Mettre \todosfalse pour masquer tous les TODO avant le rendu final.
 \newif\iftodos
-\todostrue
+\todosfalse % masqué pour le rendu final (voir A_COMPLETER.md)
 \newcommand{\todo}[1]{%
     \iftodos
         \par\medskip
