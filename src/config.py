@@ -3,6 +3,6 @@
 # 2. Remplissez vos vrais identifiants Oracle
 # config.py est dans le .gitignore : il ne part JAMAIS sur GitHub.
 
-USER = "votre_utilisateur"
-PASSWORD = "votre_mot_de_passe"
-DSN = "localhost:1521/XEPDB1"   # adresse de la base Oracle XE
+USER = "movie_app"
+PASSWORD = "12345678"
+DSN = "localhost:1521/FREEPDB1"  # adresse de la base Oracle XE
