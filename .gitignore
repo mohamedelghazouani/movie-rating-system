@@ -217,6 +217,10 @@ tempCodeRunnerFile.py
 # Marimo
 marimo/_static/
 marimo/_lsp/
+
+# Secrets : ne jamais envoyer sur GitHub
+config.py
+.env
 __marimo__/
 
 # Streamlit
