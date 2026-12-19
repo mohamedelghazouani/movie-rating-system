@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# Secrets : ne jamais envoyer sur GitHub
+config.py
+.env
