@@ -4,5 +4,5 @@
 # config.py est dans le .gitignore : il ne part JAMAIS sur GitHub.
 
 USER = "movie_app"
-PASSWORD = "12345678"
+PASSWORD = "11111111"
 DSN = "localhost:1521/FREEPDB1"  # adresse de la base Oracle XE
