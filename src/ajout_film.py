@@ -71,3 +71,4 @@ def ajouter_film():
         print("Erreur base de donnees :", e)
     finally:
         conn.close()
+        #go
