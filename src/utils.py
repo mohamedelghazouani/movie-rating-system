@@ -1,6 +1,6 @@
-"""utils.py : fonctions de saisie et de validation. Responsable : Daoud."""
-from datetime import date
+"""utils.py : verification des saisies de l'utilisateur. Responsable : Daoud.
 
+<<<<<<< HEAD
 
 
 
@@ -15,51 +15,49 @@ def saisir_texte(message, obligatoire=True, max_len=None):
             print(f"Erreur : {max_len} caracteres maximum.")
             continue
         return valeur
+=======
+Chaque fonction REDEMANDE tant que la saisie n'est pas valide :
+le programme ne plante jamais sur une erreur de saisie.
+"""
+>>>>>>> eedc97bba6f9d2ddca81b66ce31f93560df376f5
 
 
 def saisir_entier(message, minimum=None, maximum=None):
-    """Demande un entier, avec bornes optionnelles."""
+    """Demande un nombre entier (optionnellement entre minimum et maximum)."""
+    while True:
+        valeur = input(message).strip()
+        if not valeur.isdigit():
+            print("Veuillez entrer un nombre valide.")
+            continue
+        n = int(valeur)
+        if minimum is not None and n < minimum:
+            print(f"La valeur doit etre superieure ou egale a {minimum}.")
+        elif maximum is not None and n > maximum:
+            print(f"La valeur doit etre inferieure ou egale a {maximum}.")
+        else:
+            return n
+
+
+def saisir_texte(message):
+    """Demande un texte non vide."""
     while True:
         texte = input(message).strip()
-        try:
-            nombre = int(texte)
-        except ValueError:
-            print("Erreur : veuillez saisir un nombre entier.")
-            continue
-        if minimum is not None and nombre < minimum:
-            print(f"Erreur : la valeur doit etre >= {minimum}.")
-            continue
-        if maximum is not None and nombre > maximum:
-            print(f"Erreur : la valeur doit etre <= {maximum}.")
-            continue
-        return nombre
+        if texte:
+            return texte
+        print("Ce champ ne peut pas etre vide.")
 
 
-def saisir_annee(message="Annee de sortie : "):
-    return saisir_entier(message, 1888, date.today().year + 5)
-
-
-def saisir_note(message="Attribuer une note (1 a 5) : "):
-    return saisir_entier(message, 1, 5)
-
-
-def saisir_liste(message):
-    """Demande une liste separee par des virgules, sans doublons ni vides."""
+def saisir_liste_ids(message, ids_valides):
+    """Demande plusieurs identifiants separes par des virgules (ex : 1,3).
+    Chaque identifiant doit appartenir a ids_valides. Retourne une liste triee."""
     while True:
-        elements = []
-        for e in input(message).split(","):
-            e = e.strip()
-            if e and e.lower() not in [x.lower() for x in elements]:
-                elements.append(e)
-        if elements:
-            return elements
-        print("Erreur : saisissez au moins un element.")
-
-
-def confirmer(message):
-    """Retourne True si l'utilisateur repond o/oui."""
-    return input(message + " (o/n) : ").strip().lower() in ("o", "oui")
+        saisie = input(message).strip()
+        morceaux = [m.strip() for m in saisie.split(",") if m.strip()]
+        if morceaux and all(m.isdigit() and int(m) in ids_valides for m in morceaux):
+            return sorted({int(m) for m in morceaux})
+        print("Identifiants invalides. Tapez des numeros de la liste, separes par des virgules (ex : 1,2).")
 
 
 def pause():
+    """Attend que l'utilisateur appuie sur Entree."""
     input("\nAppuyez sur Entree pour continuer...")

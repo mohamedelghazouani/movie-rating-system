@@ -1,5 +1,5 @@
 % ============================================================
-% chapitres/04_creation_oracle.tex — Création de la base sous Oracle
+% chapitres/04_creation_oracle.tex -- Creation de la base sous Oracle
 % ============================================================
 \chapter{Création de la base sous Oracle}
 
@@ -7,43 +7,110 @@ Ce chapitre décrit la mise en place de la base de données sous Oracle : créat
 
 \section{Scripts de création des tables}
 
-Les tables sont créées dans un ordre compatible avec les dépendances référentielles : les tables référencées (UTILISATEUR, FILM) doivent exister avant la table NOTE qui porte les clés étrangères.
+Les tables sont créées dans un ordre compatible avec les dépendances référentielles : \texttt{GENRE}, \texttt{FILM} et \texttt{UTILISATEUR} sont créées avant les tables dépendantes \texttt{FILM\_GENRE} et \texttt{NOTE}.
 
-Les types de données Oracle utilisés sont notamment \texttt{NUMBER} pour les identifiants et les notes, et \texttt{VARCHAR2} pour les champs textuels (titre, nom, commentaire, genre). Les contraintes sont nommées de manière explicite afin de faciliter la maintenance.
+Les types Oracle utilisés sont notamment \texttt{NUMBER} (identifiants, note, année), \texttt{VARCHAR2} (libellés, titre, e-mail, commentaire) et \texttt{DATE} (date de publication). Les clés primaires sont générées automatiquement avec \texttt{GENERATED ALWAYS AS IDENTITY}.
 
-% --- Modèle d'extrait de code (à décommenter/adapter) ---
-% \lstinputlisting[style=sqlstyle, caption={Script de création des tables}, label={lst:create-tables}]{code/01_schema.sql}
+\begin{lstlisting}[style=sqlstyle, caption={Script de création des tables (extrait de \texttt{01\_schema.sql})}, label={lst:create-tables}]
+CREATE TABLE genre (
+    id_genre      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    libelle_genre VARCHAR2(50) NOT NULL UNIQUE
+);
 
-\begin{lstlisting}[style=sqlstyle, caption={Exemple de structure de table (à adapter au schéma final)}, label={lst:create-table-exemple}]
--- Exemple indicatif : a adapter au MLD final
 CREATE TABLE film (
-    id_film      NUMBER        CONSTRAINT pk_film PRIMARY KEY,
-    titre        VARCHAR2(200) CONSTRAINT nn_film_titre NOT NULL,
-    annee_sortie NUMBER(4),
-    genre        VARCHAR2(100)
+    id_film      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    titre        VARCHAR2(200) NOT NULL,
+    annee_sortie NUMBER(4) CHECK (annee_sortie BETWEEN 1888 AND 2100)
+);
+
+CREATE TABLE film_genre (
+    id_film  NUMBER NOT NULL,
+    id_genre NUMBER NOT NULL,
+    CONSTRAINT pk_film_genre PRIMARY KEY (id_film, id_genre),
+    CONSTRAINT fk_fg_film  FOREIGN KEY (id_film)
+        REFERENCES film(id_film) ON DELETE CASCADE,
+    CONSTRAINT fk_fg_genre FOREIGN KEY (id_genre)
+        REFERENCES genre(id_genre)
+);
+
+CREATE TABLE utilisateur (
+    id_utilisateur  NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom_utilisateur VARCHAR2(100) NOT NULL,
+    email           VARCHAR2(150) NOT NULL UNIQUE
+);
+
+CREATE TABLE note (
+    id_note          NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    valeur_note      NUMBER(1) NOT NULL CHECK (valeur_note BETWEEN 1 AND 5),
+    commentaire      VARCHAR2(500),
+    date_publication DATE DEFAULT SYSDATE NOT NULL,
+    id_film          NUMBER NOT NULL,
+    id_utilisateur   NUMBER NOT NULL,
+    CONSTRAINT fk_note_film FOREIGN KEY (id_film)
+        REFERENCES film(id_film) ON DELETE CASCADE,
+    CONSTRAINT fk_note_user FOREIGN KEY (id_utilisateur)
+        REFERENCES utilisateur(id_utilisateur)
 );
 \end{lstlisting}
 
-\todo{Remplacer l'exemple par le script SQL réel de création des tables (01\_schema.sql) et l'importer avec \texttt{\textbackslash lstinputlisting}.}
-
 \section{Contraintes}
 
-Les contraintes définies dans les scripts garantissent la cohérence des données :
-\begin{itemize}
-    \item \textbf{PRIMARY KEY} : identifie chaque film, utilisateur et évaluation.
-    \item \textbf{FOREIGN KEY} : relie une note à un utilisateur et à un film existants.
-    \item \textbf{NOT NULL} : impose la présence des champs obligatoires (titre, note, clés étrangères, etc.).
-    \item \textbf{CHECK} : limite la note à l'intervalle 1--5.
-    \item \textbf{UNIQUE} (si retenu) : peut empêcher des doublons selon la règle métier choisie (par exemple une seule note par utilisateur et par film).
-\end{itemize}
+Les contraintes effectivement définies dans le script sont :
 
-\todo{Lister les contraintes effectivement définies dans le script final.}
+\begin{table}[H]
+    \centering
+    \caption{Contraintes définies dans le schéma Oracle}
+    \label{tab:contraintes}
+    \small
+    \begin{tabularx}{\textwidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Table} & \textbf{Type} & \textbf{Détail} \\
+        \midrule
+        GENRE & PK / UNIQUE / NOT NULL & \texttt{id\_genre} PK ; \texttt{libelle\_genre} UNIQUE, NOT NULL. \\
+        FILM & PK / CHECK / NOT NULL & \texttt{id\_film} PK ; \texttt{titre} NOT NULL ; \texttt{annee\_sortie} CHECK 1888--2100. \\
+        FILM\_GENRE & PK composée / FK & PK (\texttt{id\_film}, \texttt{id\_genre}) ; FK vers FILM (CASCADE) et GENRE. \\
+        UTILISATEUR & PK / UNIQUE / NOT NULL & \texttt{id\_utilisateur} PK ; \texttt{email} UNIQUE, NOT NULL ; \texttt{nom\_utilisateur} NOT NULL. \\
+        NOTE & PK / FK / CHECK / NOT NULL & \texttt{id\_note} PK ; FK vers FILM (CASCADE) et UTILISATEUR ; \texttt{valeur\_note} CHECK 1--5, NOT NULL ; \texttt{date\_publication} DEFAULT SYSDATE, NOT NULL. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Migration d'une base existante}
+
+Si la base Oracle a déjà été créée avec une colonne \texttt{valeur\_note} de type \texttt{NUMBER(2,1)} (version antérieure acceptant les décimales), il faut la convertir avant d'utiliser l'application :
+
+\begin{lstlisting}[style=sqlstyle, caption={Migration vers une note entière}, label={lst:migration-note}]
+ALTER TABLE note MODIFY (valeur_note NUMBER(1));
+\end{lstlisting}
+
+Après cette commande, la note est un entier compris entre 1 et 5, conformément au script \texttt{01\_schema.sql} et à l'application Python. Les évaluations déjà enregistrées avec une valeur décimale doivent être vérifiées : Oracle arrondit la valeur lors du changement de type.
 
 \section{Jeu de données de test}
 
-Un jeu de données de test est inséré pour vérifier le bon fonctionnement de la base et des requêtes. Il comprend quelques utilisateurs, quelques films et plusieurs évaluations permettant de tester les jointures et le calcul des moyennes.
+Le script \texttt{02\_seed.sql} insère un jeu de données cohérent pour tester les requêtes et l'application :
+\begin{itemize}
+    \item \textbf{5 genres} : Action, Science-fiction, Drame, Romance, Animation.
+    \item \textbf{4 films} : Inception (2010), Titanic (1997), Interstellar (2014), Princess Mononoke (1997).
+    \item \textbf{7 lignes dans \texttt{FILM\_GENRE}} (4 instructions \texttt{INSERT...SELECT} produisant 2 + 2 + 2 + 1 liaisons, dont des films multi-genres, ex. Inception $\rightarrow$ Action, Science-fiction).
+    \item \textbf{3 utilisateurs} : Alice, Bob, Mohamed.
+    \item \textbf{4 évaluations} : Inception (5/5 par Alice, 4/5 par Bob), Titanic (3/5 par Alice), Interstellar (5/5 par Mohamed), avec commentaires.
+\end{itemize}
 
-% --- Modèle d'extrait de code (à décommenter/adapter) ---
-% \lstinputlisting[style=sqlstyle, caption={Script d'insertion des données de test}, label={lst:insert-data}]{code/02_seed.sql}
+\begin{lstlisting}[style=sqlstyle, caption={Extrait du script d'insertion (\texttt{02\_seed.sql})}, label={lst:seed-sql}]
+INSERT INTO film (titre, annee_sortie) VALUES ('Inception', 2010);
 
-\todo{Insérer le script réel de données de test (02\_seed.sql) et décrire brièvement les données insérées.}
+INSERT INTO film_genre (id_film, id_genre)
+    SELECT f.id_film, g.id_genre FROM film f, genre g
+    WHERE f.titre = 'Inception'
+      AND g.libelle_genre IN ('Action', 'Science-fiction');
+
+INSERT INTO utilisateur (nom_utilisateur, email)
+VALUES ('Alice', 'alice@mail.com');
+
+INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+    SELECT 5, 'Excellent film !', f.id_film, u.id_utilisateur
+    FROM film f, utilisateur u
+    WHERE f.titre = 'Inception' AND u.nom_utilisateur = 'Alice';
+
+COMMIT;
+\end{lstlisting}

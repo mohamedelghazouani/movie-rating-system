@@ -47,3 +47,9 @@ CREATE TABLE note (
     CONSTRAINT fk_note_user FOREIGN KEY (id_utilisateur)
         REFERENCES utilisateur(id_utilisateur)
 );
+
+-- ============================================================
+-- Migration (uniquement si la base existante utilise encore NUMBER(2,1)) :
+-- ALTER TABLE note MODIFY (valeur_note NUMBER(1));
+-- La note est desormais un entier compris entre 1 et 5.
+-- ============================================================

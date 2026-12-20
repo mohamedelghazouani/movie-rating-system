@@ -1,65 +1,80 @@
 % ============================================================
-% chapitres/08_tests_resultats.tex — Tests et résultats
+% chapitres/08_tests_resultats.tex -- Tests et resultats
 % ============================================================
 \chapter{Tests et résultats}
 
-Ce chapitre présente les scénarios de test prévus pour valider l'application, ainsi que les points de vérification de la cohérence des données.
+Ce chapitre présente les scénarios de tests fonctionnels réalisés sur l'application console. Les captures d'écran proviennent d'exécutions réelles de l'application (options du menu).
 
 \section{Scénarios de test}
 
-Les tests visent à vérifier les fonctionnalités principales du menu, la bonne exécution des requêtes SQL et la gestion des cas d'erreur.
-
 \begin{table}[H]
     \centering
-    \caption{Scénarios de test prévus}
+    \caption{Scénarios de tests fonctionnels}
     \label{tab:tests}
-    \begin{tabularx}{\textwidth}{@{}p{0.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X p{2.3cm}@{}}
+    \small
+    \begin{tabularx}{\textwidth}{@{}p{1.2cm}X X p{2.2cm}@{}}
         \toprule
-        \textbf{ID} & \textbf{Sc?nario} & \textbf{R?sultat attendu} & \textbf{Statut} \\
+        \textbf{ID} & \textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Statut} \\
         \midrule
-        T1 & Afficher la liste des films & La liste des films présents en base s'affiche correctement. & \todo{À exécuter} \\
-        T2 & Rechercher un film par mot-clé & Les films correspondants au mot-clé sont affichés. & \todo{À exécuter} \\
-        T3 & Ajouter un nouveau film & Le film est inséré dans Oracle et apparaît dans la liste. & \todo{À exécuter} \\
-        T4 & Évaluer un film (note valide) & La note est enregistrée avec l'utilisateur et le film choisis. & \todo{À exécuter} \\
-        T5 & Saisir une note invalide (ex. 0 ou 6) & L'application refuse la saisie et redemande une valeur valide. & \todo{À exécuter} \\
-        T6 & Afficher les films les mieux notés & Le classement est trié par note moyenne décroissante. & \todo{À exécuter} \\
-        T7 & Quitter l'application & La connexion est fermée proprement et le programme se termine. & \todo{À exécuter} \\
+        T1 & Afficher tous les films (option 1) & La liste des films s'affiche avec titre, année et genres. & OK (voir fig.~\ref{fig:capture-liste}) \\
+        T2 & Rechercher un film existant (option 2) & Le film recherché apparaît dans les résultats. & OK (voir fig.~\ref{fig:capture-recherche}) \\
+        T3 & Ajouter un film valide (option 3) & Le film est inséré et confirmé. & OK (voir fig.~\ref{fig:capture-ajout}) \\
+        T4 & Évaluer un film avec une note entière (option 4) & L'évaluation est enregistrée (ex. note 3). & OK (voir fig.~\ref{fig:capture-evaluation}) \\
+        T5 & Afficher le classement (option 5) & Les films sont classés par moyenne décroissante. & OK (voir fig.~\ref{fig:capture-classement}) \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\section{Captures d'écran}
+\section{Vérification des résultats}
 
-Des captures d'écran doivent illustrer l'exécution de l'application (menu principal, ajout de film, évaluation, classement, cas d'erreur).
-
-% --- Modèle de figure (à copier/adapter) ---
-\begin{figure}[H]
-    \centering
-    % \includegraphics[width=0.85\textwidth]{figures/capture_menu.png}
-    \fbox{\parbox[c][5cm][c]{0.8\textwidth}{\centering \todo{Insérer une capture du menu principal (figures/capture\_menu.png).}}}
-    \caption{Exemple de capture d'écran du menu principal}
-    \label{fig:capture-menu}
-\end{figure}
-
-\todo{Ajouter les captures réelles (menu, recherche, ajout, évaluation, classement).}
-
-\section{Vérification de la cohérence des données}
-
-La cohérence des données est vérifiée à plusieurs niveaux :
+Les résultats ont été vérifiés par deux moyens complémentaires :
 \begin{itemize}
-    \item \textbf{Côté base de données} : contraintes \texttt{PRIMARY KEY}, \texttt{FOREIGN KEY}, \texttt{NOT NULL} et \texttt{CHECK} (note entre 1 et 5).
-    \item \textbf{Côté application} : validation des saisies utilisateur avant l'exécution des requêtes.
-    \item \textbf{Côté SQL} : requêtes de contrôle pour vérifier l'insertion des films/notes et le calcul des moyennes.
+    \item \textbf{Côté application} : contrôle visuel des messages affichés par le menu console (ajout confirmé, liste, classement, message d'évaluation enregistrée).
+    \item \textbf{Côté base de données} : exécution des requêtes SQL dans SQL Developer (par exemple \texttt{SELECT * FROM film;} ou \texttt{SELECT * FROM note;}) pour confirmer l'insertion des données.
 \end{itemize}
 
-\begin{lstlisting}[style=sqlstyle, caption={Exemples de requêtes de contrôle (à adapter)}, label={lst:verif}]
--- Verifier les notes enregistrees
-SELECT * FROM note ORDER BY id_note;
+\section{Captures d'écran}
 
--- Verifier les moyennes par film
-SELECT id_film, AVG(note) AS moyenne
-FROM note
-GROUP BY id_film;
-\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/test_afficher.png}
+    \caption{Affichage de la liste des films (option 1)}
+    \label{fig:capture-liste}
+\end{figure}
 
-\todo{Compléter avec les résultats de vérification réels après exécution des tests.}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/test_recherche.png}
+    \caption{Recherche d'un film (option 2)}
+    \label{fig:capture-recherche}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/test_ajoute.png}
+    \caption{Ajout d'un film (option 3)}
+    \label{fig:capture-ajout}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/test_evalue.png}
+    \caption{Évaluation d'un film avec une note entière (option 4)}
+    \label{fig:capture-evaluation}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/afficher_meilleure.png}
+    \caption{Classement des films les mieux notés (option 5)}
+    \label{fig:capture-classement}
+\end{figure}
+
+\section{Limites constatées}
+
+Les tests réalisés sont des tests manuels fonctionnels. Les limites connues :
+\begin{itemize}
+    \item absence de tests automatisés (scripts unitaires) ;
+    \item jeu de données de test limité (4 films, 3 utilisateurs, 4 notes initiales) ;
+    \item la gestion des doublons d'évaluation (même utilisateur / même film) n'est pas contrainte par une règle \texttt{UNIQUE} dans le schéma actuel.
+\end{itemize}

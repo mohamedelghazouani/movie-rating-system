@@ -1,0 +1,34 @@
+% ============================================================
+% annexes/annexe_e_requetes.tex -- Annexe E : Requetes SQL
+% ============================================================
+\chapter{Requêtes SQL (référence)}
+
+Les requêtes ci-dessous correspondent au fichier \texttt{requetes.sql} / \texttt{03\_queries.sql} du projet.
+
+\begin{lstlisting}[style=sqlstyle, caption={Requêtes SQL principales (extrait du livrable)}, label={lst:annexe-requetes}]
+-- Q1. Films + genres
+SELECT f.id_film, f.titre, f.annee_sortie,
+       LISTAGG(g.libelle_genre, ', ')
+           WITHIN GROUP (ORDER BY g.libelle_genre) AS genres
+FROM film f
+LEFT JOIN film_genre fg ON f.id_film = fg.id_film
+LEFT JOIN genre g ON fg.id_genre = g.id_genre
+GROUP BY f.id_film, f.titre, f.annee_sortie
+ORDER BY f.id_film;
+
+-- Q2. Recherche par mot-cle (parametre :kw en Python)
+SELECT id_film, titre, annee_sortie
+FROM film
+WHERE UPPER(titre) LIKE UPPER('%' || :kw || '%')
+ORDER BY titre;
+
+-- Q6. Classement par moyenne
+SELECT f.titre, ROUND(AVG(n.valeur_note), 2) AS moyenne,
+       COUNT(n.id_note) AS nb_notes
+FROM film f
+JOIN note n ON f.id_film = n.id_film
+GROUP BY f.id_film, f.titre
+ORDER BY moyenne DESC, nb_notes DESC;
+\end{lstlisting}
+
+\noindent Les requêtes Q1 à Q10 complètes (jointures, agrégations, HAVING, comptages) sont fournies dans le fichier \texttt{requetes.sql} du livrable.

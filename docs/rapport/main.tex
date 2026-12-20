@@ -17,12 +17,6 @@
 % -------------------- Pages liminaires (chiffres romains) --------------------
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
-\input{pages/remerciements}
-\cleardoublepage
-
-\input{pages/resume}
-\cleardoublepage
-
 \tableofcontents
 \cleardoublepage
 
@@ -51,5 +45,21 @@
 % -------------------- Annexes --------------------
 \appendix
 \input{annexes/annexe_a_scripts}
+\input{annexes/annexe_b_mcd_mld}
+\input{annexes/annexe_c_jeu_donnees}
+\input{annexes/annexe_d_captures}
+\input{annexes/annexe_e_requetes}
+
+% -------------------- Bibliographie / Webographie --------------------
+\cleardoublepage
+\chapter*{Bibliographie / Webographie}
+\addcontentsline{toc}{chapter}{Bibliographie / Webographie}
+\begin{itemize}
+    \item Oracle Corporation. \textit{Oracle Database SQL Language Reference}. Documentation en ligne. \url{https://docs.oracle.com/en/database/}
+    \item Oracle Corporation. \textit{python-oracledb Documentation}. \url{https://python-oracledb.readthedocs.io/}
+    \item Python Software Foundation. \textit{Python Documentation}. \url{https://docs.python.org/3/}
+    \item Documentation LaTeX / Overleaf. \textit{Learn LaTeX}. \url{https://www.overleaf.com/learn}
+    \item Supports de cours du module IBDA (ENIAD Berkane), 2026/2027.
+\end{itemize}
 
 \end{document}

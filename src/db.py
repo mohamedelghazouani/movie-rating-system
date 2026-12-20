@@ -1,5 +1,3 @@
-<<<<<<< Updated upstream
-"""db.py : connexion a Oracle. Responsable : membre B."""
 """
 db.py : la CONNEXION à Oracle.
 Seul rôle : ouvrir la liaison entre Python et Oracle.
@@ -31,6 +29,3 @@ if __name__ == "__main__":
         cur.execute("SELECT 'Bonjour depuis Oracle' FROM dual")
         print(cur.fetchone())
     conn.close()
-=======
-"""db.py : connexion a Oracle. Responsable : membre B."""
->>>>>>> Stashed changes
