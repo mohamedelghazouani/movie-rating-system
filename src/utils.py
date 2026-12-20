@@ -1,8 +1,25 @@
 """utils.py : verification des saisies de l'utilisateur. Responsable : Daoud.
 
+<<<<<<< HEAD
+
+
+
+def saisir_texte(message, obligatoire=True, max_len=None):
+    """Demande un texte. Redemande tant qu'il est vide (si obligatoire) ou trop long."""
+    while True:
+        valeur = input(message).strip()
+        if obligatoire and not valeur:
+            print("Erreur : ce champ ne peut pas etre vide.")
+            continue
+        if max_len and len(valeur) > max_len:
+            print(f"Erreur : {max_len} caracteres maximum.")
+            continue
+        return valeur
+=======
 Chaque fonction REDEMANDE tant que la saisie n'est pas valide :
 le programme ne plante jamais sur une erreur de saisie.
 """
+>>>>>>> eedc97bba6f9d2ddca81b66ce31f93560df376f5
 
 
 def saisir_entier(message, minimum=None, maximum=None):
