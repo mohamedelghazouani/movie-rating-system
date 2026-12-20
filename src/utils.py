@@ -1,7 +1,8 @@
 """utils.py : verification des saisies de l'utilisateur. Responsable : Daoud.
 
-<<<<<<< HEAD
-
+Chaque fonction REDEMANDE tant que la saisie n'est pas valide :
+le programme ne plante jamais sur une erreur de saisie.
+"""
 
 
 def saisir_texte(message, obligatoire=True, max_len=None):
@@ -15,11 +16,6 @@ def saisir_texte(message, obligatoire=True, max_len=None):
             print(f"Erreur : {max_len} caracteres maximum.")
             continue
         return valeur
-=======
-Chaque fonction REDEMANDE tant que la saisie n'est pas valide :
-le programme ne plante jamais sur une erreur de saisie.
-"""
->>>>>>> eedc97bba6f9d2ddca81b66ce31f93560df376f5
 
 
 def saisir_entier(message, minimum=None, maximum=None):
@@ -36,15 +32,6 @@ def saisir_entier(message, minimum=None, maximum=None):
             print(f"La valeur doit etre inferieure ou egale a {maximum}.")
         else:
             return n
-
-
-def saisir_texte(message):
-    """Demande un texte non vide."""
-    while True:
-        texte = input(message).strip()
-        if texte:
-            return texte
-        print("Ce champ ne peut pas etre vide.")
 
 
 def saisir_liste_ids(message, ids_valides):
