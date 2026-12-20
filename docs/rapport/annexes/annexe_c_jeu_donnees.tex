@@ -16,7 +16,7 @@ Le script \texttt{02\_seed.sql} insère un jeu de données minimal permettant de
 \midrule
 GENRE & Action, Science-fiction, Drame, Romance, Animation (5 lignes). \\
 FILM & Inception (2010), Titanic (1997), Interstellar (2014), Princess Mononoke (1997) (4 lignes). \\
-FILM\_GENRE & Inception $\rightarrow$ Action/Science-fiction ; Titanic $\rightarrow$ Drame/Romance ; Interstellar $\rightarrow$ Science-fiction/Drame ; Princess Mononoke $\rightarrow$ Animation (4 liaisons). \\
+FILM\_GENRE & Inception $\rightarrow$ Action/Science-fiction ; Titanic $\rightarrow$ Drame/Romance ; Interstellar $\rightarrow$ Science-fiction/Drame ; Princess Mononoke $\rightarrow$ Animation (7 liaisons au total : 2 + 2 + 2 + 1, issues de 4 instructions \texttt{INSERT...SELECT}). \\
 UTILISATEUR & Alice (alice@mail.com), Bob (bob@mail.com), Mohamed (mohamed@mail.com) (3 lignes). \\
 NOTE & 4 notes (Inception: 5 par Alice, 4 par Bob ; Titanic: 3 par Alice ; Interstellar: 5 par Mohamed), commentaires inclus. \\
 \bottomrule

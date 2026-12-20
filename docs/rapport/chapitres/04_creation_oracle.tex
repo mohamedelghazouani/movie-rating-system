@@ -91,7 +91,7 @@ Le script \texttt{02\_seed.sql} insère un jeu de données cohérent pour tester
 \begin{itemize}
     \item \textbf{5 genres} : Action, Science-fiction, Drame, Romance, Animation.
     \item \textbf{4 films} : Inception (2010), Titanic (1997), Interstellar (2014), Princess Mononoke (1997).
-    \item \textbf{4 liaisons film--genre} (dont films multi-genres, ex. Inception $\rightarrow$ Action, Science-fiction).
+    \item \textbf{7 lignes dans \texttt{FILM\_GENRE}} (4 instructions \texttt{INSERT...SELECT} produisant 2 + 2 + 2 + 1 liaisons, dont des films multi-genres, ex. Inception $\rightarrow$ Action, Science-fiction).
     \item \textbf{3 utilisateurs} : Alice, Bob, Mohamed.
     \item \textbf{4 évaluations} : Inception (5/5 par Alice, 4/5 par Bob), Titanic (3/5 par Alice), Interstellar (5/5 par Mohamed), avec commentaires.
 \end{itemize}
