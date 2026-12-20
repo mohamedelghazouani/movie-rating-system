@@ -1,5 +1,5 @@
 % ============================================================
-% chapitres/03_conception_bdd.tex — Conception de la base de données
+% chapitres/03_conception_bdd.tex -- Conception de la base de donnees
 % ============================================================
 \chapter{Conception de la base de données}
 
@@ -7,47 +7,71 @@ Ce chapitre présente la démarche de conception de la base de données du syst�
 
 \section{Modèle conceptuel de données (MCD)}
 
-Le Modèle Conceptuel de Données (MCD) décrit les entités du système et les associations entre elles, indépendamment de l'implémentation technique. Pour le sujet de gestion et d'évaluation de films, les entités principales sont :
+Le Modèle Conceptuel de Données (MCD) décrit les entités du système et les associations entre elles, indépendamment de l'implémentation technique. Le modèle retenu comporte \textbf{quatre entités} :
+
 \begin{itemize}
-    \item \textbf{FILM} : représente un film (identifiant, titre, année de sortie, genres/description selon le modèle retenu).
-    \item \textbf{UTILISATEUR} : représente un utilisateur pouvant évaluer des films (identifiant, nom/prénom ou pseudo selon le modèle retenu).
-    \item \textbf{NOTE} (ou association \og{}évaluer\fg{}) : représente l'évaluation d'un film par un utilisateur (note, commentaire éventuel, date éventuelle).
+    \item \textbf{FILM} : identifiant (\texttt{id\_film}), titre, année de sortie.
+    \item \textbf{GENRE} : identifiant (\texttt{id\_genre}), libellé du genre.
+    \item \textbf{UTILISATEUR} : identifiant (\texttt{id\_utilisateur}), nom d'utilisateur, e-mail.
+    \item \textbf{NOTE} : identifiant (\texttt{id\_note}), valeur de la note (entier de 1 à 5), commentaire, date de publication.
 \end{itemize}
 
-L'association entre \textbf{UTILISATEUR} et \textbf{FILM} exprime le fait qu'un utilisateur peut évaluer plusieurs films et qu'un film peut être évalué par plusieurs utilisateurs. Chaque évaluation porte une note comprise entre 1 et 5.
+Il comporte également \textbf{trois associations}, avec les cardinalités suivantes :
 
-% --- Figure MCD ---
+\begin{itemize}
+    \item \textbf{APPARTIENT} entre \textbf{FILM} et \textbf{GENRE} : association de type N,N (cardinalités (0,N) de part et d'autre). Un film peut appartenir à plusieurs genres et un genre peut être associé à plusieurs films.
+    \item \textbf{ÉMET} entre \textbf{UTILISATEUR} et \textbf{NOTE} : cardinalités (1,1) du côté \textbf{UTILISATEUR} et (0,N) du côté \textbf{NOTE}. Un utilisateur peut émettre de 0 à N notes ; une note est émise par exactement un utilisateur.
+    \item \textbf{CONCERNE} entre \textbf{NOTE} et \textbf{FILM} : cardinalités (1,1) du côté \textbf{FILM} et (0,N) du côté \textbf{NOTE}. Un film peut être concerné par de 0 à N notes ; une note concerne exactement un film.
+\end{itemize}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.90\textwidth]{figures/MCD.png}
-    \caption{Modèle conceptuel de données (MCD)}
+    \caption{Modèle conceptuel de données (MCD) : quatre entités, trois associations}
     \label{fig:mcd}
 \end{figure}
 
+\noindent{\small\textit{Source : énoncé du mini-projet.}}
+
 \section{Règles de passage du MCD au MLD}
 
-La traduction du MCD en Modèle Logique de Données (MLD) relationnel suit les règles classiques :
+La traduction du MCD en Modèle Logique de Données (MLD) relationnel suit les règles classiques, appliquées ici à chaque élément du modèle.
+
+\subsection{Entités}
+
+Chaque entité devient une relation (table) dont les attributs deviennent des colonnes et dont l'identifiant devient la clé primaire :
 \begin{itemize}
-    \item Chaque entité devient une relation (table) ; ses attributs deviennent des colonnes.
-    \item L'identifiant d'une entité devient la clé primaire de la relation.
-    \item Une association de type 1,N / 1,1 se traduit par une clé étrangère placée du côté du N.
-    \item Une association de type N,N se traduit par une table de jonction contenant les clés étrangères des deux entités, qui forment (selon le cas) une clé primaire composée ou sont accompagnées d'un identifiant propre.
-    \item Les attributs portés par une association (par exemple la note et le commentaire) sont placés dans la table issue de l'association.
+    \item \texttt{FILM}(\underline{id\_film}, titre, annee\_sortie)
+    \item \texttt{GENRE}(\underline{id\_genre}, libelle\_genre)
+    \item \texttt{UTILISATEUR}(\underline{id\_utilisateur}, nom\_utilisateur, email)
+    \item \texttt{NOTE}(\underline{id\_note}, valeur\_note, commentaire, date\_publication)
 \end{itemize}
+
+\subsection{Association APPARTIENT (N,N)}
+
+Une association de type N,N se traduit par une table de jonction dont la clé primaire est composée des clés primaires des deux entités reliées. L'association \texttt{APPARTIENT} donne donc la relation \texttt{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre}) : chaque paire (film, genre) est unique et les deux colonnes sont des clés étrangères vers \texttt{FILM} et \texttt{GENRE}.
+
+\subsection{Association ÉMET (1,N)}
+
+Une association de type 1,N se traduit par une clé étrangère placée du côté N, c'est-à-dire dans la relation qui porte la cardinalité multiple. Pour \texttt{ÉMET}, la clé \texttt{id\_utilisateur} est ajoutée à \texttt{NOTE}. Elle est \texttt{NOT NULL} car la cardinalité (1,1) du côté \texttt{UTILISATEUR} impose qu'une note appartienne à un utilisateur existant.
+
+\subsection{Association CONCERNE (1,N)}
+
+De la même manière, l'association \texttt{CONCERNE} se traduit par l'ajout de la clé étrangère \texttt{id\_film} dans \texttt{NOTE}, elle aussi \texttt{NOT NULL} : une note concerne exactement un film, tandis qu'un film peut avoir de 0 à N notes.
 
 \section{Modèle logique de données (MLD)}
 
-Le MLD obtenu décrit les tables relationnelles, leurs colonnes et leurs clés. À titre indicatif, la structure logique attendue pour ce projet est la suivante (à adapter au MCD exact du sujet) :
+Le MLD obtenu est le suivant (clés primaires soulignées, clés étrangères précédées de \#) :
 
 \begin{itemize}
-    \item \textbf{UTILISATEUR}(\underline{id\_utilisateur}, nom, prenom, \ldots)
-    \item \textbf{FILM}(\underline{id\_film}, titre, annee\_sortie, genre, \ldots)
-    \item \textbf{NOTE}(\underline{id\_note}, \#id\_utilisateur, \#id\_film, note, commentaire, \ldots)
+    \item \textbf{GENRE}(\underline{id\_genre}, libelle\_genre)
+    \item \textbf{FILM}(\underline{id\_film}, titre, annee\_sortie)
+    \item \textbf{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre})
+    \item \textbf{UTILISATEUR}(\underline{id\_utilisateur}, nom\_utilisateur, email)
+    \item \textbf{NOTE}(\underline{id\_note}, valeur\_note, commentaire, date\_publication,\\
+          \hspace*{1.8em}\#id\_film, \#id\_utilisateur)
 \end{itemize}
 
-Les attributs soulignés désignent les clés primaires et les attributs précédés de \# désignent les clés étrangères.
-
-% --- Figure MLD ---
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.90\textwidth]{figures/MLD.png}
@@ -57,31 +81,32 @@ Les attributs soulignés désignent les clés primaires et les attributs précé
 
 \section{Clés primaires et clés étrangères}
 
-Les clés primaires identifient de manière unique chaque enregistrement d'une table. Les clés étrangères assurent les liens entre les tables et garantissent la cohérence référentielle.
+Les clés primaires identifient de manière unique chaque enregistrement. Les clés étrangères assurent les liens entre les tables et garantissent la cohérence référentielle.
 
 \begin{table}[H]
     \centering
-    \caption{Clés primaires et étrangères (structure indicative)}
+    \caption{Clés primaires et clés étrangères (schéma final)}
     \label{tab:cles}
+    \small
     \begin{tabularx}{\textwidth}{@{}l l X@{}}
         \toprule
         \textbf{Table} & \textbf{Clé primaire} & \textbf{Clé(s) étrangère(s)} \\
         \midrule
-        UTILISATEUR & id\_utilisateur & --- \\
+        GENRE & id\_genre & --- \\
         FILM & id\_film & --- \\
-        NOTE & id\_note & id\_utilisateur $\rightarrow$ UTILISATEUR(id\_utilisateur), id\_film $\rightarrow$ FILM(id\_film) \\
+        FILM\_GENRE & (id\_film, id\_genre) & id\_film $\rightarrow$ FILM(id\_film), id\_genre $\rightarrow$ GENRE(id\_genre) \\
+        UTILISATEUR & id\_utilisateur & --- \\
+        NOTE & id\_note & id\_film $\rightarrow$ FILM(id\_film), id\_utilisateur $\rightarrow$ UTILISATEUR(id\_utilisateur) \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-\todo{Ajuster ce tableau selon le MLD final réellement retenu (noms de colonnes, clé composée éventuelle pour NOTE, etc.).}
-
 \section{Contraintes d'intégrité}
 
-Les contraintes d'intégrité permettent de garantir la qualité et la cohérence des données :
+Les contraintes définies dans le script SQL garantissent la qualité et la cohérence des données :
 \begin{itemize}
-    \item \textbf{Intégrité d'entité} : chaque table possède une clé primaire non nulle et unique.
-    \item \textbf{Intégrité référentielle} : les clés étrangères de la table NOTE référencent des lignes existantes dans UTILISATEUR et FILM.
-    \item \textbf{Intégrité de domaine} : la note doit être comprise entre 1 et 5 (\texttt{CHECK (note BETWEEN 1 AND 5)}). Les champs obligatoires sont déclarés \texttt{NOT NULL}.
-    \item \textbf{Contraintes métier} : une évaluation est associée à un utilisateur et à un film existants ; les types et tailles des colonnes (VARCHAR2, NUMBER) sont choisis selon les données attendues.
+    \item \textbf{Intégrité d'entité} : chaque table possède une clé primaire (\texttt{IDENTITY}) non nulle et unique.
+    \item \textbf{Intégrité référentielle} : \texttt{FILM\_GENRE} référence \texttt{FILM} et \texttt{GENRE} ; \texttt{NOTE} référence \texttt{FILM} et \texttt{UTILISATEUR}. Les suppressions sur \texttt{FILM} sont propagées (\texttt{ON DELETE CASCADE}) vers \texttt{FILM\_GENRE} et \texttt{NOTE}.
+    \item \textbf{Intégrité de domaine} : la note est contrôlée par \texttt{CHECK (valeur\_note BETWEEN 1 AND 5)} (type \texttt{NUMBER(1)} : la note est un entier compris entre 1 et 5). L'année de sortie est contrôlée par \texttt{CHECK (annee\_sortie BETWEEN 1888 AND 2100)}.
+    \item \textbf{Contraintes d'unicité / obligation} : \texttt{libelle\_genre} est \texttt{UNIQUE} et \texttt{NOT NULL} ; \texttt{email} est \texttt{UNIQUE} et \texttt{NOT NULL} ; les champs obligatoires (\texttt{titre}, \texttt{nom\_utilisateur}, \texttt{valeur\_note}, clés étrangères de \texttt{NOTE}) sont \texttt{NOT NULL}.
 \end{itemize}

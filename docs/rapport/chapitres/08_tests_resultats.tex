@@ -3,77 +3,78 @@
 % ============================================================
 \chapter{Tests et résultats}
 
-Ce chapitre présente les scénarios de tests fonctionnels prévus pour valider l'application. Les captures et résultats d'exécution n'étant pas fournis dans le dépôt au moment de la rédaction, les statuts sont laissés à \textbf{À valider}.
+Ce chapitre présente les scénarios de tests fonctionnels réalisés sur l'application console. Les captures d'écran proviennent d'exécutions réelles de l'application (options du menu).
 
 \section{Scénarios de test}
 
 \begin{table}[H]
     \centering
-    \caption{Scénarios de tests fonctionnels (à valider)}
+    \caption{Scénarios de tests fonctionnels}
     \label{tab:tests}
     \small
-    \begin{tabularx}{\textwidth}{@{}p{1.2cm}X X p{2.4cm}@{}}
+    \begin{tabularx}{\textwidth}{@{}p{1.2cm}X X p{2.2cm}@{}}
         \toprule
         \textbf{ID} & \textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Statut} \\
         \midrule
-        T1 & Afficher tous les films (option 1) & La liste des films s'affiche avec titre, année et genres. & À valider \\
-        T2 & Rechercher un film existant (option 2) & Le film recherché apparaît dans les résultats. & À valider \\
-        T3 & Rechercher un film inexistant (option 2) & Le message \og Aucun film trouvé. \fg{} est affiché. & À valider \\
-        T4 & Ajouter un film valide (option 3) & Le film est inséré en base et confirmé. & À valider \\
-        T5 & Ajouter un film avec année invalide & La saisie est refusée puis redemandée. & À valider \\
-        T6 & Évaluer un film avec note valide (1--5) & L'évaluation est enregistrée avec succès. & À valider \\
-        T7 & Évaluer un film avec note hors bornes & La saisie est refusée puis redemandée. & À valider \\
-        T8 & Afficher le classement (option 5) & Les films sont classés par moyenne décroissante. & À valider \\
-        T9 & Erreur de connexion Oracle & Un message d'erreur clair est affiché (pas de crash). & À valider \\
+        T1 & Afficher tous les films (option 1) & La liste des films s'affiche avec titre, année et genres. & OK (voir fig.~\ref{fig:capture-liste}) \\
+        T2 & Rechercher un film existant (option 2) & Le film recherché apparaît dans les résultats. & OK (voir fig.~\ref{fig:capture-recherche}) \\
+        T3 & Ajouter un film valide (option 3) & Le film est inséré et confirmé. & OK (voir fig.~\ref{fig:capture-ajout}) \\
+        T4 & Évaluer un film avec une note entière (option 4) & L'évaluation est enregistrée (ex. note 3). & OK (voir fig.~\ref{fig:capture-evaluation}) \\
+        T5 & Afficher le classement (option 5) & Les films sont classés par moyenne décroissante. & OK (voir fig.~\ref{fig:capture-classement}) \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
 \section{Vérification des résultats}
 
-Les résultats peuvent être vérifiés par deux moyens complémentaires :
+Les résultats ont été vérifiés par deux moyens complémentaires :
 \begin{itemize}
-    \item \textbf{Côté application} : contrôle visuel des messages affichés par le menu console (ajout confirmé, liste, classement).
-    \item \textbf{Côté base de données} : exécution de requêtes SQL dans SQL Developer (par exemple \texttt{SELECT * FROM film;} ou \texttt{SELECT * FROM note;}) pour confirmer l'insertion des données.
+    \item \textbf{Côté application} : contrôle visuel des messages affichés par le menu console (ajout confirmé, liste, classement, message d'évaluation enregistrée).
+    \item \textbf{Côté base de données} : exécution des requêtes SQL dans SQL Developer (par exemple \texttt{SELECT * FROM film;} ou \texttt{SELECT * FROM note;}) pour confirmer l'insertion des données.
 \end{itemize}
 
-\section{Captures (emplacements à compléter)}
-
-Aucune capture d'écran réelle n'est disponible dans le dossier \texttt{docs/rapport/figures/} au moment de la rédaction. Les cadres suivants servent d'emplacements à remplacer par des captures réelles.
+\section{Captures d'écran}
 
 \begin{figure}[H]
     \centering
-    \fbox{\parbox[c][3.5cm][c]{0.82\textwidth}{\centering Capture à fournir : menu principal (option 1--5/0).}}
-    \caption{Capture du menu principal (à fournir)}
-    \label{fig:capture-menu}
+    \includegraphics[width=0.85\textwidth]{figures/test_afficher.png}
+    \caption{Affichage de la liste des films (option 1)}
+    \label{fig:capture-liste}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \fbox{\parbox[c][3.5cm][c]{0.82\textwidth}{\centering Capture à fournir : ajout d'un film puis affichage de la confirmation.}}
-    \caption{Capture de l'ajout d'un film (à fournir)}
+    \includegraphics[width=0.85\textwidth]{figures/test_recherche.png}
+    \caption{Recherche d'un film (option 2)}
+    \label{fig:capture-recherche}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/test_ajoute.png}
+    \caption{Ajout d'un film (option 3)}
     \label{fig:capture-ajout}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \fbox{\parbox[c][3.5cm][c]{0.82\textwidth}{\centering Capture à fournir : saisie d'une évaluation et enregistrement réussi.}}
-    \caption{Capture de l'évaluation d'un film (à fournir)}
+    \includegraphics[width=0.85\textwidth]{figures/test_evalue.png}
+    \caption{Évaluation d'un film avec une note entière (option 4)}
     \label{fig:capture-evaluation}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \fbox{\parbox[c][3.5cm][c]{0.82\textwidth}{\centering Capture à fournir : affichage du classement des films les mieux notés.}}
-    \caption{Capture du classement des films (à fournir)}
+    \includegraphics[width=0.85\textwidth]{figures/afficher_meilleure.png}
+    \caption{Classement des films les mieux notés (option 5)}
     \label{fig:capture-classement}
 \end{figure}
 
 \section{Limites constatées}
 
-Les tests décrits ci-dessus sont des tests manuels. Les limites connues à ce stade sont :
+Les tests réalisés sont des tests manuels fonctionnels. Les limites connues :
 \begin{itemize}
-    \item absence de jeu de tests automatisés (scripts unitaires) ;
-    \item absence de captures d'exécution jointes au dépôt au moment de la rédaction ;
-    \item deux variantes de code existent dans le dépôt (version complète \texttt{codes\_projet/} et squelette \texttt{movie-rating-system/src/}) : les tests doivent être exécutés sur la version complète livrée.
+    \item absence de tests automatisés (scripts unitaires) ;
+    \item jeu de données de test limité (4 films, 3 utilisateurs, 4 notes initiales) ;
+    \item la gestion des doublons d'évaluation (même utilisateur / même film) n'est pas contrainte par une règle \texttt{UNIQUE} dans le schéma actuel.
 \end{itemize}

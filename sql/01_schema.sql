@@ -37,7 +37,7 @@ CREATE TABLE utilisateur (
 -- Table NOTE (cardinalites (1,1) : la cle etrangere est dans NOTE)
 CREATE TABLE note (
     id_note           NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    valeur_note       NUMBER(2,1) NOT NULL CHECK (valeur_note BETWEEN 1 AND 5),
+    valeur_note       NUMBER(1) NOT NULL CHECK (valeur_note BETWEEN 1 AND 5),
     commentaire       VARCHAR2(500),
     date_publication  DATE DEFAULT SYSDATE NOT NULL,
     id_film           NUMBER NOT NULL,
@@ -47,3 +47,9 @@ CREATE TABLE note (
     CONSTRAINT fk_note_user FOREIGN KEY (id_utilisateur)
         REFERENCES utilisateur(id_utilisateur)
 );
+
+-- ============================================================
+-- Migration (uniquement si la base existante utilise encore NUMBER(2,1)) :
+-- ALTER TABLE note MODIFY (valeur_note NUMBER(1));
+-- La note est desormais un entier compris entre 1 et 5.
+-- ============================================================

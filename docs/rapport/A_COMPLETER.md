@@ -1,26 +1,20 @@
-# À compléter (passe 2)
+# À compléter
 
 ## Informations à confirmer ou à fournir
 
-- **Captures d’écran réelles** : aucune capture d’exécution n’est présente dans `docs/rapport/figures/` (seuls `logo_ecole.png`, `MCD.png`, `MLD.png`, `tableau_kanban.png` existent). Les cadres de substitution du chapitre 8 et de l’annexe D sont à remplacer.
-- **Résultats d’exécution** : aucune sortie console/SQL Developer n’a été fournie ; les statuts de test restent volontairement « À valider ».
-- **Environnement** : version exacte d’Oracle, version exacte de Python et système d’exploitation utilisés pour les tests.
-- **Git/GitHub** : URL/nom du dépôt, historique de commits et preuves de synchronisation (si demandés par l’enseignant).
+- **Environnement** : confirmer la version exacte d'Oracle, de Python et le système d'exploitation utilisés pour les tests.
+- **Git/GitHub** : URL/nom du dépôt, historique de commits et preuves de synchronisation (si demandés par l'enseignant).
 - **Répartition des tâches** : le tableau du chapitre 7 et `contributions.txt` sont indicatifs ; à confirmer par les trois membres.
-- **MLD vectoriel avec cardinalités** (schéma 5) : la figure `MLD.png` est une image raster ; si un schéma vectoriel annoté est exigé, le remplacer par une version TikZ avec cardinalités (1,1 / 0,N).
-- **Cas d’utilisation** (schéma 1) : non fourni dans le dépôt. À insérer si l’enseignant le demande explicitement dans les chapitres 1–2.
+- **Cas d'utilisation** (schéma 1) : non fourni. À insérer si l'enseignant le demande explicitement.
+- **MLD vectoriel avec cardinalités** (schéma 5) : la figure `MLD.png` est une image raster ; si un schéma vectoriel annoté est exigé, le remplacer.
 
-## Écarts constatés dans le dépôt
+## Points déjà complétés (passe actuelle)
 
-- Deux variantes de code coexistent :
-  - `codes_projet/` : version complète et cohérente (menu options 1–5, `films.py` et `ratings.py` implémentés).
-  - `movie-rating-system/src/` : squelette incomplet (`films.py` vide, `ratings.py` quasiment vide, `ajout_film.py` séparé).
-- Le rapport et le livrable documentent la **version complète** (`codes_projet/`), sans modifier le code source.
-- `config.py` contient des identifiants locaux et ne doit pas être joint au rendu ; seul `config.example.py` est fourni.
-- `03_queries.sql` comporte des commentaires mal encodés (mojibake), mais les requêtes SQL sont exploitables.
+- Chapitres 3-5 complétés avec le schéma réel (`01_schema.sql`), les contraintes, le jeu de données (`02_seed.sql`) et les requêtes réelles (`03_queries.sql`).
+- Chapitre 8 / annexe D complétés avec les captures fournies (`test_afficher.png`, `test_recherche.png`, `test_ajoute.png`, `test_evalue.png`, `afficher_meilleure.png`).
+- La note est un **entier compris entre 1 et 5**, côté application (`utils.saisir_entier`) et côté schéma (`NUMBER(1)` avec `CHECK (valeur_note BETWEEN 1 AND 5)`).
 
-## Points laissés en l’état pour la passe 2
+## Écarts constatés
 
-- Chapitres 1 à 5 : non réécrits dans cette passe (périmètre = chapitres 6–9), sauf correction de l’accident d’encodage du chapitre 3 (`Modèle conceptuel de données`).
-- Schémas non traités dans cette passe : (1) cas d’utilisation et (5) MLD vectoriel avec cardinalités.
-- Statuts des tests : tous à « À valider » conformément à la consigne.
+- Le dépôt contient des scripts SQL/projet en double (`sql/` vs `movie-rating-system/sql/` dans l'historique) ; le livrable/rapport s'appuie sur `sql/` et `src/` du dépôt.
+- Si la base Oracle a été créée avec l'ancien type `NUMBER(2,1)` pour `valeur_note`, exécuter : `ALTER TABLE note MODIFY (valeur_note NUMBER(1));`. Cette migration est désormais documentée dans le chapitre 4 et commentée en fin de `creation_insertion.sql`.

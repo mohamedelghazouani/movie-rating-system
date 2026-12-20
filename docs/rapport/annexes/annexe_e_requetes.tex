@@ -19,7 +19,7 @@ ORDER BY f.id_film;
 -- Q2. Recherche par mot-cle (parametre :kw en Python)
 SELECT id_film, titre, annee_sortie
 FROM film
-WHERE UPPER(titre) LIKE UPPER('%inc%')
+WHERE UPPER(titre) LIKE UPPER('%' || :kw || '%')
 ORDER BY titre;
 
 -- Q6. Classement par moyenne

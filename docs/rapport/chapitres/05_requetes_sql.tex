@@ -1,69 +1,85 @@
 % ============================================================
-% chapitres/05_requetes_sql.tex — Requêtes SQL
+% chapitres/05_requetes_sql.tex -- Requetes SQL
 % ============================================================
 \chapter{Requêtes SQL}
 
-Ce chapitre présente les requêtes SQL utilisées par l'application pour consulter, rechercher et analyser les données stockées dans la base Oracle.
+Ce chapitre présente les requêtes SQL utilisées par l'application (fichier \texttt{03\_queries.sql}) pour consulter, rechercher et analyser les données stockées dans la base Oracle.
 
 \section{Affichage et recherche}
 
-Les requêtes d'affichage permettent de lister les films enregistrés avec leurs informations principales. La recherche permet de retrouver un film à partir de son titre ou d'un mot-clé, par exemple avec l'opérateur \texttt{LIKE}.
+La requête Q1 affiche les films avec leurs genres grâce à des jointures \texttt{LEFT JOIN} et à \texttt{LISTAGG}. La requête Q2 recherche un film par mot-clé de manière insensible à la casse (paramètre \texttt{:kw} côté Python).
 
-\begin{lstlisting}[style=sqlstyle, caption={Exemples de requêtes d'affichage et de recherche (à adapter)}, label={lst:recherche}]
--- Afficher tous les films
-SELECT id_film, titre, annee_sortie, genre
-FROM film
-ORDER BY titre;
-
--- Rechercher un film par mot-cle
-SELECT id_film, titre, annee_sortie, genre
-FROM film
-WHERE LOWER(titre) LIKE LOWER('%' || :mot_cle || '%');
+\begin{lstlisting}[style=sqlstyle, caption={Affichage des films avec genres (Q1)}, label={lst:q1}]
+SELECT f.id_film, f.titre, f.annee_sortie,
+       LISTAGG(g.libelle_genre, ', ')
+           WITHIN GROUP (ORDER BY g.libelle_genre) AS genres
+FROM film f
+LEFT JOIN film_genre fg ON f.id_film = fg.id_film
+LEFT JOIN genre g ON fg.id_genre = g.id_genre
+GROUP BY f.id_film, f.titre, f.annee_sortie
+ORDER BY f.id_film;
 \end{lstlisting}
 
-\todo{Remplacer par les requêtes SQL finales réellement utilisées dans l'application.}
+\begin{lstlisting}[style=sqlstyle, caption={Recherche d'un film par mot-clé (Q2)}, label={lst:q2}]
+SELECT id_film, titre, annee_sortie
+FROM film
+WHERE UPPER(titre) LIKE UPPER('%' || :kw || '%')
+ORDER BY titre;
+\end{lstlisting}
 
 \section{Jointures}
 
-Les jointures permettent de relier les films, les utilisateurs et les notes. Elles sont utiles pour afficher les évaluations avec le nom de l'utilisateur et le titre du film.
+La requête Q5 relie les tables \texttt{NOTE}, \texttt{FILM} et \texttt{UTILISATEUR} pour afficher les évaluations d'un film donné avec le nom de l'utilisateur.
 
-\begin{lstlisting}[style=sqlstyle, caption={Exemple de jointure (à adapter)}, label={lst:join}]
-SELECT u.nom, f.titre, n.note, n.commentaire
+\begin{lstlisting}[style=sqlstyle, caption={Évaluations d'un film (jointure de 3 tables, Q5)}, label={lst:q5}]
+SELECT f.titre, u.nom_utilisateur, n.valeur_note,
+       n.commentaire, n.date_publication
 FROM note n
-JOIN utilisateur u ON u.id_utilisateur = n.id_utilisateur
-JOIN film f ON f.id_film = n.id_film
-ORDER BY f.titre;
+JOIN film f ON n.id_film = f.id_film
+JOIN utilisateur u ON n.id_utilisateur = u.id_utilisateur
+WHERE f.titre = 'Inception'
+ORDER BY n.date_publication;
 \end{lstlisting}
-
-\todo{Adapter la requête aux noms de colonnes du schéma final.}
 
 \section{Agrégations et regroupements}
 
-Les fonctions d'agrégation permettent de calculer des indicateurs sur les évaluations, comme le nombre de notes ou la note moyenne d'un film. Le regroupement se fait avec \texttt{GROUP BY}.
+Les fonctions d'agrégation permettent de calculer des indicateurs : moyenne (\texttt{AVG}), nombre de notes (\texttt{COUNT}), regroupement (\texttt{GROUP BY}). La requête Q6 calcule la moyenne par film ; Q8 filtre les films ayant une moyenne >= 4 avec \texttt{HAVING}.
 
-\begin{lstlisting}[style=sqlstyle, caption={Exemple d'agrégation (à adapter)}, label={lst:avg}]
-SELECT f.id_film, f.titre,
-       COUNT(n.id_note) AS nombre_notes,
-       AVG(n.note)      AS note_moyenne
+\begin{lstlisting}[style=sqlstyle, caption={Classement par moyenne et filtrage HAVING (Q6/Q8)}, label={lst:q6q8}]
+-- Q6. Classement des films par note moyenne
+SELECT f.titre,
+       ROUND(AVG(n.valeur_note), 2) AS moyenne,
+       COUNT(n.id_note) AS nb_notes
 FROM film f
-LEFT JOIN note n ON n.id_film = f.id_film
-GROUP BY f.id_film, f.titre;
-\end{lstlisting}
+JOIN note n ON f.id_film = n.id_film
+GROUP BY f.id_film, f.titre
+ORDER BY moyenne DESC, nb_notes DESC;
 
-\todo{Vérifier la requête avec les données de test et l'adapter au schéma final.}
+-- Q8. Films dont la moyenne est >= 4
+SELECT f.titre, ROUND(AVG(n.valeur_note), 2) AS moyenne
+FROM film f
+JOIN note n ON f.id_film = n.id_film
+GROUP BY f.id_film, f.titre
+HAVING AVG(n.valeur_note) >= 4
+ORDER BY moyenne DESC;
+\end{lstlisting}
 
 \section{Classement par note moyenne}
 
-Le classement des films les mieux notés est calculé directement dans Oracle à l'aide d'une agrégation, d'un regroupement et d'un tri décroissant sur la moyenne.
+Deux variantes sont utilisées selon le besoin :
+\begin{itemize}
+    \item \textbf{Q6 (JOIN)} : ne retourne que les films ayant au moins une note (utilisée pour le classement \og meilleurs films \fg{}).
+    \item \textbf{Q7 (LEFT JOIN)} : inclut aussi les films sans note, avec \texttt{NULLS LAST}.
+\end{itemize}
 
-\begin{lstlisting}[style=sqlstyle, caption={Classement des films par note moyenne (à adapter)}, label={lst:ranking}]
-SELECT f.id_film, f.titre,
-       ROUND(AVG(n.note), 2) AS note_moyenne,
-       COUNT(n.id_note)      AS nombre_notes
+\begin{lstlisting}[style=sqlstyle, caption={Classement incluant les films sans note (Q7)}, label={lst:q7}]
+SELECT f.titre,
+       ROUND(AVG(n.valeur_note), 2) AS moyenne,
+       COUNT(n.id_note) AS nb_notes
 FROM film f
-JOIN note n ON n.id_film = f.id_film
+LEFT JOIN note n ON f.id_film = n.id_film
 GROUP BY f.id_film, f.titre
-ORDER BY note_moyenne DESC, nombre_notes DESC;
+ORDER BY moyenne DESC NULLS LAST, f.titre;
 \end{lstlisting}
 
-\todo{Confirmer le choix JOIN/LEFT JOIN selon le comportement souhaité (films sans note inclus ou non).}
+Des requêtes complémentaires (Q9 : nombre de films par genre ; Q10 : nombre d'évaluations et moyenne donnée par utilisateur) sont fournies dans \texttt{03\_queries.sql} et en annexe~E.

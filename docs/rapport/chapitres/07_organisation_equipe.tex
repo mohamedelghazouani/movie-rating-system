@@ -20,22 +20,38 @@ Le suivi des tâches a été fait avec un tableau de type Kanban (colonnes À fa
 
 \section{Répartition des rôles}
 
-La répartition ci-dessous est indicative ; la contribution réelle est détaillée dans le fichier \texttt{contributions.txt} fourni avec le livrable.
-
-\begin{table}[H]
-    \centering
-    \caption{Répartition indicative des rôles dans l'équipe}
-    \label{tab:roles}
-    \begin{tabularx}{\textwidth}{@{}lXX@{}}
-        \toprule
-        \textbf{Membre} & \textbf{Rôle principal} & \textbf{Tâches réalisées / prévues} \\
-        \midrule
-        \AuteurUn & Conception BD / SQL & MCD/MLD, scripts SQL (création, insertion, requêtes), coordination technique. \\
-        \AuteurDeux & Développement Python & Connexion Oracle, modules Python, intégration des requêtes SQL, gestion des saisies. \\
-        \AuteurTrois & Tests / rapport & Tests fonctionnels, vérification des résultats, rédaction et mise en forme du rapport. \\
-        \bottomrule
-    \end{tabularx}
+\begin{table}[htbp]
+  \centering
+  \caption{Répartition des rôles dans l'équipe}
+  \label{tab:roles}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}
+                                   >{\raggedright\arraybackslash}p{3.4cm} X@{}}
+    \toprule
+    \textbf{Membre} & \textbf{Rôle principal} & \textbf{Tâches principales} \\
+    \midrule
+    ELGHAZOUANI Mohamed
+      & Chef d'équipe, base de données
+      & Coordination de l'équipe (dépôt GitHub, tableau de suivi) ;
+        conception de la base : passage du MCD au MLD ;
+        scripts Oracle (création des tables, jeu de données de test,
+        requêtes SQL) ; tests de bout en bout ; rédaction du rapport. \\
+    NACHAT Ilyass
+      & Connexion Python--Oracle et fonctions de consultation
+      & Connexion à Oracle avec \texttt{oracledb} (\texttt{db.py}) ;
+        affichage et recherche des films (\texttt{films.py}) ;
+        classement des films par note moyenne (\texttt{ratings.py}). \\
+    EL JANDOUZ Daoud
+      & Menu et interaction avec l'utilisateur
+      & Menu principal et boucle d'exécution (\texttt{main.py}) ;
+        validation des saisies (\texttt{utils.py}) ;
+        ajout d'un film (\texttt{ajout\_film.py}) ;
+        évaluation d'un film. \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
+
+« Les lots de travail ont été attribués par tirage au sort, puis chaque membre est resté responsable de ses propres fichiers afin de limiter les conflits lors de la fusion des modifications. »
 
 \section{Outils collaboratifs (Git/GitHub)}
 
