@@ -1,0 +1,42 @@
+% ============================================================
+% annexes/annexe_b_installation.tex -- Guide d'installation
+% ============================================================
+\chapter{Guide d'installation et d'exécution}
+\label{annexe:installation}
+
+\section{Prérequis}
+\begin{itemize}
+    \item Python 3.8.10 (ou version compatible).
+    \item Oracle AI Database 26ai Free, service \texttt{FREEPDB1} accessible.
+    \item Dépendance Python : \texttt{oracledb 3.0.0} (voir \texttt{requirements.txt}).
+\end{itemize}
+
+\section{Installation}
+\begin{lstlisting}[style=base, caption={Installation des dépendances Python}, label={lst:install}]
+pip install -r requirements.txt
+\end{lstlisting}
+
+\section{Préparation de la base Oracle}
+Exécuter les scripts SQL dans SQL Developer (ou SQL*Plus), dans l'ordre suivant :
+\begin{enumerate}
+    \item \texttt{sql/00\_reset.sql} (optionnel) : remise à zéro des tables du projet.
+    \item \texttt{sql/01\_schema.sql} : création des tables et contraintes.
+    \item \texttt{sql/02\_seed.sql} : insertion du jeu de données de test.
+\end{enumerate}
+
+\section{Configuration de la connexion}
+Copier le modèle de configuration puis renseigner les identifiants Oracle :
+\begin{lstlisting}[style=base, caption={Configuration de la connexion}, label={lst:config}]
+copy src\config.example.py src\config.py
+# puis éditer src/config.py : USER, PASSWORD, DSN
+# USER = "movie_app"
+# DSN = "localhost:1521/FREEPDB1"
+\end{lstlisting}
+
+\section{Lancement de l'application}
+\begin{lstlisting}[style=base, caption={Lancement du menu console}, label={lst:run}]
+python src/main.py
+\end{lstlisting}
+
+\noindent Le dépôt du projet est disponible à l'adresse :\\
+\url{https://github.com/mohamedelghazouani/movie-rating-system}

@@ -1,36 +1,29 @@
 % ============================================================
-% annexes/annexe_d_captures.tex -- Annexe D : Captures
+% annexes/annexe_d_captures.tex -- Annexe D : Cas d'erreur
 % ============================================================
-\chapter{Captures d'écran}
+\chapter{Captures des cas d'erreur}
 
-Cette annexe regroupe les captures d'écran des principales fonctionnalités de l'application.
+Cette annexe complète les scénarios fonctionnels du chapitre~8 par des cas d'erreur observés pendant les tests. Les messages sont ceux affichés par l'application console ; ils illustrent la validation des saisies et la gestion des erreurs Oracle.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_afficher.png}
-    \caption{Affichage des films (option 1)}
-\end{figure}
+\begin{lstlisting}[style=base, caption={Saisies d'une note hors de l'intervalle 1--5}, label={lst:err-note}]
+Note (1 a 5) : 0
+La valeur doit etre superieure ou egale a 1.
+Note (1 a 5) : 6
+La valeur doit etre inferieure ou egale a 5.
+Note (1 a 5) : 3
+\end{lstlisting}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_recherche.png}
-    \caption{Recherche d'un film (option 2)}
-\end{figure}
+\begin{lstlisting}[style=base, caption={Identifiant de film inexistant}, label={lst:err-id-film}]
+Identifiant du film a evaluer : 99
+Identifiant film inconnu.
+Identifiant du film a evaluer : 1
+\end{lstlisting}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_ajoute.png}
-    \caption{Ajout d'un film (option 3)}
-\end{figure}
+\begin{lstlisting}[style=base, caption={Configuration Oracle absente}, label={lst:err-config}]
+Erreur : config.py introuvable : copiez config.example.py en config.py
+et remplissez vos identifiants Oracle.
+\end{lstlisting}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_evalue.png}
-    \caption{Évaluation d'un film (option 4, note entière)}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{figures/afficher_meilleure.png}
-    \caption{Classement des films les mieux notés (option 5)}
-\end{figure}
+\begin{lstlisting}[style=base, caption={Erreur Oracle interceptée dans un module}, label={lst:err-oracle}]
+Erreur Oracle : ORA-xxxxx : message renvoye par la base.
+\end{lstlisting}

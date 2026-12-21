@@ -1,1 +1,1 @@
-oracledb
+oracledb==3.0.0

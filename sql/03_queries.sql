@@ -8,8 +8,8 @@
 
 -- Q1. Afficher tous les films avec leurs genres (jointures + LISTAGG)
 SELECT f.id_film, f.titre, f.annee_sortie,
-       LISTAGG(g.libelle_genre, ', ')
-           WITHIN GROUP (ORDER BY g.libelle_genre) AS genres
+       NVL(LISTAGG(g.libelle_genre, ', ')
+           WITHIN GROUP (ORDER BY g.libelle_genre), '-') AS genres
 FROM film f
 LEFT JOIN film_genre fg ON f.id_film = fg.id_film
 LEFT JOIN genre g ON fg.id_genre = g.id_genre
@@ -17,11 +17,17 @@ GROUP BY f.id_film, f.titre, f.annee_sortie
 ORDER BY f.id_film;
 
 -- Q2. Rechercher un film par mot-clé (insensible à la casse)
--- En Python, le mot-clé devient un paramètre : LIKE UPPER(:kw)
-SELECT id_film, titre, annee_sortie
-FROM film
-WHERE UPPER(titre) LIKE UPPER('%inc%')
-ORDER BY titre;
+-- Même requête que Q1 avec un filtre ; :mot est fourni par Python ou saisi
+-- dans SQL Developer (ex. Inception). Voir films.py, REQUETE_FILMS.
+SELECT f.id_film, f.titre, f.annee_sortie,
+       NVL(LISTAGG(g.libelle_genre, ', ')
+           WITHIN GROUP (ORDER BY g.libelle_genre), '-') AS genres
+FROM film f
+LEFT JOIN film_genre fg ON f.id_film = fg.id_film
+LEFT JOIN genre g ON g.id_genre = fg.id_genre
+WHERE UPPER(f.titre) LIKE UPPER('%' || :mot || '%')
+GROUP BY f.id_film, f.titre, f.annee_sortie
+ORDER BY f.id_film;
 
 -- Q3. Liste des utilisateurs (pour l'option « Évaluer un film »)
 SELECT id_utilisateur, nom_utilisateur

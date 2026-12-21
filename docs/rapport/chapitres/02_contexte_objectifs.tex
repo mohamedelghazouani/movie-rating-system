@@ -14,14 +14,14 @@ Les données manipulées par l'application (films, utilisateurs, notes) sont sto
 \section{Fonctionnalités attendues}
 
 L'application console doit proposer un menu principal offrant les fonctionnalités suivantes :
-\begin{enumerate}
-    \item \textbf{Afficher tous les films} : afficher la liste des films enregistrés (identifiant, titre, année de sortie, genres).
-    \item \textbf{Rechercher un film} : rechercher un film à partir de son titre ou d'un mot-clé.
-    \item \textbf{Ajouter un nouveau film} : saisir le titre, l'année de sortie et les genres d'un nouveau film.
-    \item \textbf{Évaluer un film} : sélectionner un utilisateur, sélectionner un film, saisir une note (entre 1 et 5) et éventuellement un commentaire, puis enregistrer l'évaluation.
-    \item \textbf{Afficher les films les mieux notés} : afficher le classement des films selon la note moyenne, calculée à partir des données stockées dans Oracle.
-    \item \textbf{Quitter} : fermer proprement la connexion à la base de données et terminer l'application.
-\end{enumerate}
+\begin{itemize}
+    \item \textbf{1. Afficher tous les films} : afficher la liste des films enregistrés (identifiant, titre, année de sortie, genres).
+    \item \textbf{2. Rechercher un film} : rechercher un film à partir de son titre ou d'un mot-clé.
+    \item \textbf{3. Ajouter un nouveau film} : saisir le titre, l'année de sortie et les genres d'un nouveau film.
+    \item \textbf{4. Évaluer un film} : sélectionner un utilisateur, sélectionner un film, saisir une note (entre 1 et 5) et éventuellement un commentaire, puis enregistrer l'évaluation.
+    \item \textbf{5. Afficher les films les mieux notés} : afficher le classement des films selon la note moyenne, calculée à partir des données stockées dans Oracle.
+    \item \textbf{0. Quitter} : fermer proprement la connexion à la base de données et terminer l'application.
+\end{itemize}
 
 Pour l'évaluation, l'application identifie l'utilisateur par sélection de son identifiant dans la liste des utilisateurs existants (sans mécanisme d'authentification complet), conformément au sujet.
 
@@ -40,7 +40,7 @@ Ce mini-projet vise à mettre en pratique les notions suivantes :
 
 \section{Outils et technologies}
 
-Les outils et technologies prévus pour le projet sont résumés dans le tableau ci-dessous.
+Les outils et technologies utilisés pour le projet sont résumés dans le tableau ci-dessous.
 
 \begin{table}[H]
     \centering
@@ -50,10 +50,10 @@ Les outils et technologies prévus pour le projet sont résumés dans le tableau
         \toprule
         \textbf{Outil / Technologie} & \textbf{Rôle} \\
         \midrule
-        Oracle Database (XE) & Système de gestion de base de données relationnelle pour le stockage des films, utilisateurs et notes. \\
+        Oracle AI Database 26ai Free (26.0.2, service \texttt{FREEPDB1}) & Système de gestion de base de données relationnelle pour le stockage des films, utilisateurs et notes. \\
         SQL / SQL Developer & Définition du schéma (tables, contraintes) et exécution des requêtes SQL. \\
-        Python & Langage de développement de l'application console. \\
-        \texttt{oracledb} & Bibliothèque Python pour la connexion à Oracle et l'exécution de requêtes SQL paramétrées. \\
+        Python 3.8.10 & Langage de développement de l'application console. \\
+        \texttt{oracledb} 3.0.0 & Bibliothèque Python pour la connexion à Oracle et l'exécution de requêtes SQL paramétrées. \\
         Git / GitHub & Gestion de versions et collaboration au sein de l'équipe. \\
         VS Code / éditeur de texte & Édition du code source Python et SQL. \\
         LaTeX & Rédaction du présent rapport. \\

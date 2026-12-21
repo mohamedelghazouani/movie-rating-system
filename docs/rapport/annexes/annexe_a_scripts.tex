@@ -3,7 +3,7 @@
 % ============================================================
 \chapter{Scripts SQL et extraits Python importants}
 
-Cette annexe présente des extraits représentatifs. Le code source complet est fourni dans le livrable (\texttt{creation\_insertion.sql}, \texttt{requetes.sql}, \texttt{application.py} et modules Python).
+Cette annexe présente des extraits représentatifs. Le code source complet est fourni dans le livrable (\texttt{00\_reset.sql}, \texttt{creation\_insertion.sql}, \texttt{requetes.sql}, \texttt{application.py} et modules Python). Le script \texttt{00\_reset.sql} supprime les tables du projet afin de repartir d'une base propre avant de rejouer \texttt{01\_schema.sql} puis \texttt{02\_seed.sql}.
 
 \section{Extrait de création du schéma (Oracle)}
 
@@ -42,30 +42,8 @@ ORDER BY moyenne DESC, nb_notes DESC;
 
 \section{Connexion \`a Oracle (Python)}
 
-\begin{lstlisting}[style=pythonstyle, caption={Connexion Oracle avec oracledb (extrait de \texttt{db.py})}, label={lst:annexe-db}]
-import oracledb
-try:
-    import config
-except ImportError:
-    raise SystemExit("config.py introuvable : copier config.example.py")
-
-def get_connection():
-    return oracledb.connect(
-        user=config.USER,
-        password=config.PASSWORD,
-        dsn=config.DSN,
-    )
-\end{lstlisting}
+\lstinputlisting[style=pythonstyle, caption={Connexion Oracle avec \texttt{oracledb} (\texttt{db.py})}, label={lst:annexe-db}, firstline=5, lastline=22]{../../src/db.py}
 
 \section{Exemple de requête paramétrée (Python/SQL)}
 
-\begin{lstlisting}[style=pythonstyle, caption={Insertion d'une note avec paramètres nommés (extrait)}, label={lst:annexe-insert}]
-sql = """
-    INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
-    VALUES (:note, :com, :film, :usr)
-"""
-with conn.cursor() as cur:
-    cur.execute(sql, {"note": note, "com": commentaire or None,
-                      "film": id_film, "usr": id_user})
-conn.commit()
-\end{lstlisting}
+\lstinputlisting[style=pythonstyle, caption={Insertion d'une note avec paramètres nommés (\texttt{ratings.py})}, label={lst:annexe-insert}, firstline=60, lastline=73]{../../src/ratings.py}

@@ -12,7 +12,8 @@ L'application livrée (version complète du code source) est organisée en modul
 \begin{itemize}
     \item \texttt{main.py} : point d'entrée, affichage du menu, saisies utilisateur et orchestration des appels.
     \item \texttt{db.py} : ouverture de la connexion Oracle via \texttt{oracledb}.
-    \item \texttt{films.py} : fonctions SQL liées aux films (liste, recherche, genres, ajout).
+    \item \texttt{films.py} : affichage de la liste des films et recherche par titre ou mot-clé, avec leurs genres.
+    \item \texttt{ajout\_film.py} : ajout d'un film (titre, année, genres) et insertion de ses liaisons dans \texttt{FILM\_GENRE}.
     \item \texttt{ratings.py} : fonctions SQL liées aux utilisateurs et aux notes (liste utilisateurs, ajout note, classement).
     \item \texttt{utils.py} : fonctions de validation des saisies (entier, intervalle, texte non vide, identifiant valide, liste d'identifiants).
     \item \texttt{config.example.py} : modèle de configuration (\texttt{USER}, \texttt{PASSWORD}, \texttt{DSN}) à copier en \texttt{config.py} (non versionné).
@@ -31,17 +32,20 @@ Cette organisation correspond à une architecture en couches simple : interface 
     ]
         \node[box] (ui) {\textbf{Couche présentation (console)}\\ \texttt{main.py} : menu, saisies, affichage};
         \node[box, below=of ui] (app) {\textbf{Couche logique applicative / accès données}};
-        \node[small, below=12mm of app, xshift=-38mm] (films) {films.py};
-        \node[small, below=12mm of app, xshift=0mm] (ratings) {ratings.py};
-        \node[small, below=12mm of app, xshift=38mm] (utils) {utils.py};
-        \node[box, below=20mm of app] (db) {\textbf{Couche connexion}\\ \texttt{db.py} (oracledb) + \texttt{config.py}};
+        \node[small, below=12mm of app, xshift=-54mm] (films) {films.py};
+        \node[small, below=12mm of app, xshift=-18mm] (ajout) {ajout\_film.py};
+        \node[small, below=12mm of app, xshift=18mm] (ratings) {ratings.py};
+        \node[small, below=12mm of app, xshift=54mm] (utils) {utils.py};
+        \node[box, below=26mm of app] (db) {\textbf{Couche connexion}\\ \texttt{db.py} (oracledb) + \texttt{config.py}};
         \node[box, below=of db] (oracle) {\textbf{SGBD Oracle}\\ tables FILM, GENRE, FILM\_GENRE, UTILISATEUR, NOTE};
 
         \draw[arrow] (ui) -- node[right, font=\small] {appels de fonctions} (app);
         \draw[arrow] (app) -- (films);
+        \draw[arrow] (app) -- (ajout);
         \draw[arrow] (app) -- (ratings);
         \draw[arrow] (ui.east) -- ++(0.8,0) |- node[pos=0.25, right, font=\small] {validation} (utils.east);
         \draw[arrow] (films.south) -- ++(0,-0.5) -| (db.north);
+        \draw[arrow] (ajout.south) -- ++(0,-0.5) -| (db.north);
         \draw[arrow] (ratings.south) -- ++(0,-0.5) -| (db.north);
         \draw[arrow] (db) -- node[right, font=\small] {SQL / transactions} (oracle);
     \end{tikzpicture}
@@ -53,51 +57,59 @@ Cette organisation correspond à une architecture en couches simple : interface 
 
 La connexion est centralisée dans \texttt{db.py}. La fonction \texttt{get\_connection()} charge les paramètres depuis \texttt{config.py} puis appelle \texttt{oracledb.connect(user=..., password=..., dsn=...)}. En cas d'absence du fichier de configuration, un message explicite demande de copier \texttt{config.example.py}.
 
-Dans \texttt{main.py}, une seule connexion est ouverte au démarrage et fermée dans un bloc \texttt{finally}, ce qui garantit la libération de la ressource même en cas d'erreur.
+Chaque fonction qui accède à la base (dans \texttt{films.py}, \texttt{ajout\_film.py} et \texttt{ratings.py}) appelle \texttt{get\_connection()}, puis ferme sa connexion dans un bloc \texttt{finally}, ce qui garantit la libération de la ressource même en cas d'erreur. Le module \texttt{main.py} n'ouvre aucune connexion : il se contente d'appeler ces fonctions.
 
-\begin{lstlisting}[style=pythonstyle, caption={Connexion Oracle centralisée (extrait de \texttt{db.py})}, label={lst:db-connection}]
-import oracledb
-try:
-    import config
-except ImportError:
-    raise SystemExit("config.py introuvable : copier config.example.py")
-
-def get_connection():
-    return oracledb.connect(
-        user=config.USER,
-        password=config.PASSWORD,
-        dsn=config.DSN,
-    )
-\end{lstlisting}
+Le code complet de \texttt{db.py} est reproduit en annexe~A (extrait~\ref{lst:full-db}).
 
 \section{Requ\^etes param\'etr\'ees}
 
-Les opérations SQL utilisent des paramètres nommés (\texttt{:kw}, \texttt{:titre}, \texttt{:note}, etc.) plutôt que la concaténation de chaînes. Cela améliore la robustesse et limite les risques d'injection SQL.
+Les opérations SQL utilisent des paramètres nommés (\texttt{:mot}, \texttt{:id\_film}, \texttt{:note}, etc.) plutôt que la concaténation de chaînes. Cela améliore la robustesse et limite les risques d'injection SQL.
 
-Exemple (recherche de film, extrait de \texttt{films.py}) :
-\begin{lstlisting}[style=pythonstyle, caption={Requête paramétrée de recherche (extrait)}, label={lst:param-query}]
-sql = """
-    SELECT id_film, titre, annee_sortie
-    FROM film
-    WHERE UPPER(titre) LIKE UPPER(:kw)
-    ORDER BY titre
-"""
-cur.execute(sql, {"kw": f"%{keyword}%"})
+La recherche réutilise la requête \texttt{REQUETE\_FILMS} définie dans \texttt{films.py}. Celle-ci projette aussi les genres, agrégés avec \texttt{LISTAGG}, comme le montre la figure~\ref{fig:capture-recherche}. Le filtre est injecté dans cette requête et le mot-clé est transmis au paramètre nommé \texttt{:mot}. Le code correspondant est reproduit en annexe~A (extrait~\ref{lst:full-films}).
+
+Pour l'ajout d'une note, \texttt{ratings.py} transmet les identifiants, la valeur de note et le commentaire via un dictionnaire de paramètres, puis valide la transaction avec \texttt{conn.commit()} (extrait~\ref{lst:full-ratings} en annexe~A).
+
+\subsection{Atomicité de l'ajout d'un film}
+
+La fonction \texttt{add\_film()} de \texttt{ajout\_film.py} insère d'abord la ligne dans \texttt{FILM}, récupère l'identifiant généré avec \texttt{RETURNING id\_film INTO :new\_id}, puis insère une ligne dans \texttt{FILM\_GENRE} pour chaque genre choisi. Toutes ces opérations appartiennent à la même transaction : le seul \texttt{conn.commit()} est placé \emph{après} la dernière insertion (extrait~\ref{lst:full-ajout} en annexe~A). Si une insertion échoue, l'exception \texttt{oracledb.Error} est interceptée par \texttt{ajouter\_film()}, qui appelle \texttt{conn.rollback()} : ni le film ni ses liaisons ne subsistent.
+
+Cette organisation illustre les propriétés \textbf{ACID} :
+\begin{itemize}
+    \item \textbf{A --- Atomicité} : l'ajout du film et de ses genres est tout ou rien ; un échec annule l'ensemble.
+    \item \textbf{C --- Cohérence} : à la fin de la transaction, clés primaires, clés étrangères et contraintes \texttt{CHECK} sont respectées.
+    \item \textbf{I --- Isolation} : avant le \texttt{commit}, les modifications ne sont pas visibles des autres sessions Oracle.
+    \item \textbf{D --- Durabilité} : après le \texttt{commit} validé, l'enregistrement est conservé par Oracle.
+\end{itemize}
+
+\subsection{Injection SQL évitée par les paramètres}
+
+Avec une concaténation de chaînes, une saisie telle que \texttt{Inception'); DELETE FROM note; --} pourrait fermer la chaîne SQL puis ajouter une seconde instruction destructrice. Les requêtes du projet utilisent des liens nommés (\texttt{:titre}, \texttt{:annee}, \texttt{:mot}, \texttt{:note}), transmis via un dictionnaire à \texttt{cur.execute()}. Oracle traite alors la saisie comme une simple valeur, jamais comme du code SQL.
+
+\begin{lstlisting}[style=sqlstyle, caption={Saisie hostile traitée comme valeur littérale}, label={lst:injection-evitee}]
+-- Saisie utilisateur : Inception'); DELETE FROM note; --
+INSERT INTO film (titre, annee_sortie)
+VALUES (:titre, :annee);
+
+-- Valeur recue par :titre : "Inception'); DELETE FROM note; --"
 \end{lstlisting}
 
-Pour l'ajout d'une note, \texttt{ratings.py} transmet les identifiants, la valeur de note et le commentaire via un dictionnaire de paramètres, puis valide la transaction avec \texttt{conn.commit()}.
+\noindent Le comportement a été vérifié sans modifier les données : \texttt{SELECT :titre FROM dual} retourne la chaîne telle quelle et \texttt{SELECT COUNT(*) FROM note} reste égal à 5. Les apostrophes sont donc neutralisées sans filtrage artisanal de la saisie.
+
+\subsection{Traitement de la saisie décimale (point ou virgule)}
+
+Aucune valeur décimale n'est acceptée par l'interface console. Dans \texttt{utils.py}, la vérification repose sur la méthode \texttt{isdigit()} : les saisies \texttt{4.5} et \texttt{4,5} sont toutes deux rejetées avec le message \og Veuillez entrer un nombre valide. \fg{}, puis redemandées. Le programme n'appelle jamais \texttt{float()} et ne convertit pas une virgule en point. La virgule reste le séparateur utilisé pour les listes d'identifiants (exemple \texttt{1,2} pour les genres). Ainsi \texttt{valeur\_note} reste un entier \texttt{NUMBER(1)} entre 1 et 5, et \texttt{annee\_sortie} un entier \texttt{NUMBER(4)}.
 
 \section{Menu console}
 
 Le menu console proposé par \texttt{main.py} est le suivant :
-\begin{enumerate}
-    \item Afficher tous les films ;
-    \item Rechercher un film ;
-    \item Ajouter un nouveau film ;
-    \item Évaluer un film ;
-    \item Afficher les films les mieux notés ;
+\begin{itemize}
+    \item 1. Afficher tous les films ;
+    \item 2. Rechercher un film ;
+    \item 3. Ajouter un nouveau film ;
+    \item 4. Évaluer un film ;
+    \item 5. Afficher les films les mieux notés ;
     \item 0. Quitter.
-\end{enumerate}
+\end{itemize}
 
 Les saisies sont contrôlées par \texttt{utils.py} (identifiants existants, note entre 1 et 5, année entre 1888 et 2100, texte non vide). En cas d'erreur Oracle pendant une option, l'application capture \texttt{oracledb.Error}, exécute \texttt{conn.rollback()} puis revient au menu.
 
@@ -149,41 +161,65 @@ La figure~\ref{fig:sequence-evaluation} illustre le déroulement d'une évaluati
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[scale=0.80, transform shape,
+    \begin{tikzpicture}[scale=0.72, transform shape,
         participant/.style={draw=accentblue, rounded corners, fill=codegray, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\small},
         arrow/.style={-{Latex[length=2mm]}, thick, accentblue},
         back/.style={-{Latex[length=2mm]}, thick, gray, dashed}
     ]
         \node[participant] (u) at (0,0) {Utilisateur};
-        \node[participant] (m) at (3.2,0) {main.py};
-        \node[participant] (ut) at (6.4,0) {utils.py};
-        \node[participant] (r) at (9.6,0) {ratings.py};
-        \node[participant] (db) at (12.8,0) {Oracle};
+        \node[participant] (m) at (2.9,0) {main.py};
+        \node[participant] (r) at (5.8,0) {ratings.py};
+        \node[participant] (ut) at (8.7,0) {utils.py};
+        \node[participant] (dbc) at (11.6,0) {db.py};
+        \node[participant] (db) at (14.5,0) {Oracle};
 
-        \draw[gray, dashed] (u.south) -- (0,-5.4);
-        \draw[gray, dashed] (m.south) -- (3.2,-5.4);
-        \draw[gray, dashed] (ut.south) -- (6.4,-5.4);
-        \draw[gray, dashed] (r.south) -- (9.6,-5.4);
-        \draw[gray, dashed] (db.south) -- (12.8,-5.4);
+        \draw[gray, dashed] (u.south) -- (0,-6.6);
+        \draw[gray, dashed] (m.south) -- (2.9,-6.6);
+        \draw[gray, dashed] (r.south) -- (5.8,-6.6);
+        \draw[gray, dashed] (ut.south) -- (8.7,-6.6);
+        \draw[gray, dashed] (dbc.south) -- (11.6,-6.6);
+        \draw[gray, dashed] (db.south) -- (14.5,-6.6);
 
-        \draw[arrow] (0,-0.9) -- node[above,font=\scriptsize] {choix 4} (3.2,-0.9);
-        \draw[arrow] (3.2,-1.6) -- node[above,font=\scriptsize] {valider note / ids} (6.4,-1.6);
-        \draw[back] (6.4,-2.1) -- node[above,font=\scriptsize] {saisies valides} (3.2,-2.1);
-        \draw[arrow] (3.2,-2.9) -- node[above,font=\scriptsize] {id\_user, id\_film, note} (9.6,-2.9);
-        \draw[arrow] (9.6,-3.7) -- node[above,font=\scriptsize] {INSERT + COMMIT} (12.8,-3.7);
-        \draw[back] (12.8,-4.3) -- node[above,font=\scriptsize] {confirmation} (3.2,-4.3);
-        \draw[arrow] (3.2,-4.9) -- node[above,font=\scriptsize] {message de succès} (0,-4.9);
+        \draw[arrow] (0,-0.9) -- node[above,font=\scriptsize] {choix 4} (2.9,-0.9);
+        \draw[arrow] (2.9,-1.6) -- node[above,font=\scriptsize] {appel evaluer\_film()} (5.8,-1.6);
+        \draw[arrow] (5.8,-2.3) -- node[above,font=\scriptsize] {saisir\_entier (ids, note)} (8.7,-2.3);
+        \draw[back] (8.7,-2.8) -- node[above,font=\scriptsize] {saisies valides} (5.8,-2.8);
+        \draw[arrow] (5.8,-3.5) -- node[above,font=\scriptsize] {get\_connection()} (11.6,-3.5);
+        \draw[arrow] (11.6,-4.2) -- node[above,font=\scriptsize] {INSERT + COMMIT} (14.5,-4.2);
+        \draw[back] (14.5,-4.7) -- node[above,font=\scriptsize] {confirmation} (11.6,-4.7);
+        \draw[back] (11.6,-5.2) -- node[above,font=\scriptsize] {connexion retourn\^ee} (5.8,-5.2);
+        \draw[back] (5.8,-5.7) -- node[above,font=\scriptsize] {enregistrement confirm\^e} (2.9,-5.7);
+        \draw[arrow] (2.9,-6.2) -- node[above,font=\scriptsize] {message de succ\`es} (0,-6.2);
     \end{tikzpicture}
     \caption{Diagramme de séquence : évaluation d'un film (option 4)}
     \label{fig:sequence-evaluation}
 \end{figure}
 
-\section{Gestion des erreurs}
+\section{Gestion des erreurs : situation $\rightarrow$ réaction du programme}
 
-La gestion des erreurs est traitée à deux niveaux :
-\begin{itemize}
-    \item \textbf{Saisie utilisateur} : \texttt{utils.py} redemande la valeur tant qu'elle est invalide (nombre, intervalle, identifiant existant, texte vide).
-    \item \textbf{Base de données} : \texttt{main.py} intercepte \texttt{oracledb.Error}, annule la transaction courante avec \texttt{rollback()} et affiche un message d'erreur sans interrompre le programme.
-\end{itemize}
+Le tableau~\ref{tab:react-erreurs} résume le comportement observé dans le code livré. L'erreur est toujours traitée dans le module qui a ouvert la connexion, afin que le menu reste disponible.
 
-Cette approche évite les arrêts brutaux lors d'erreurs de saisie ou de contraintes SQL (par exemple identifiant inconnu, problème de connexion).
+\begin{table}[H]
+    \centering
+    \caption{Situations d'erreur et réactions du programme}
+    \label{tab:react-erreurs}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}p{4.0cm} X@{}}
+        \toprule
+        \textbf{Situation} & \textbf{Réaction du programme} \\
+        \midrule
+        Champ texte vide & \texttt{Erreur : ce champ ne peut pas etre vide.} puis nouvelle saisie. \\
+        Saisie non entière (\texttt{abc}, \texttt{4.5}, \texttt{4,5}) & \texttt{Veuillez entrer un nombre valide.} puis nouvelle saisie ; aucun \texttt{float()} n'est utilisé. \\
+        Entier hors bornes (année, note, menu) & Message indiquant la borne, puis nouvelle saisie : 1888--2100, 1--5 ou 0--5. \\
+        Identifiant utilisateur ou film inconnu & \texttt{Identifiant ... inconnu.} puis nouvelle saisie. \\
+        Liste de genres invalide (lettre, identifiant absent, liste vide) & Message rappelant le format \texttt{1,2}, puis nouvelle saisie. \\
+        Aucun genre en base & \texttt{Aucun genre en base : executez d'abord 02\_seed.sql.} puis retour au menu. \\
+        Aucun film ou aucun utilisateur à afficher & \texttt{Aucun film enregistre.} ou \texttt{Aucune donnee disponible.} puis retour au menu. \\
+        Connexion Oracle impossible & Message explicite puis retour au menu ; aucune transaction n'est ouverte. \\
+        Erreur Oracle lors d'un ajout (film ou note) & \texttt{conn.rollback()} annule l'ensemble, message Oracle affiché, connexion fermée dans \texttt{finally}, retour au menu. \\
+        Erreur Oracle lors d'une consultation & Message Oracle affiché et connexion fermée ; pas de \texttt{rollback} car la requête est en lecture seule. \\
+        Module Python indisponible au démarrage & Message \texttt{[Info] Module ... indisponible}, puis \texttt{pas encore disponible} si l'option est choisie. \\
+        \texttt{Ctrl+C} pendant une option & \texttt{Operation annulee.} puis retour au menu. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

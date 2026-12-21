@@ -1,0 +1,37 @@
+% ============================================================
+% annexes/annexe_a_code_complet.tex -- Annexe A : code source complet
+% ============================================================
+\chapter{Code source complet}
+\label{annexe:code}
+
+Cette annexe regroupe l'intégralité des scripts SQL et des modules Python livrés. Les fichiers sont reproduits tels qu'ils se trouvent dans le dépôt du projet ; seuls les identifiants de connexion réels sont absents (\texttt{config.py} n'est pas versionné, voir l'annexe sur l'installation).
+
+\begin{spacing}{1.0}
+
+\section{Scripts SQL}
+
+\lstinputlisting[style=codefull, caption={Script de remise à zéro (\texttt{00\_reset.sql})}, label={lst:full-reset}]{../../sql/00_reset.sql}
+
+\lstinputlisting[style=codefull, caption={Création du schéma (\texttt{01\_schema.sql})}, label={lst:full-schema}]{../../sql/01_schema.sql}
+
+\lstinputlisting[style=codefull, caption={Jeu de données de test (\texttt{02\_seed.sql})}, label={lst:full-seed}]{../../sql/02_seed.sql}
+
+\lstinputlisting[style=codefull, caption={Requêtes SQL Q1 à Q10 (\texttt{03\_queries.sql})}, label={lst:full-queries}]{../../sql/03_queries.sql}
+
+\section{Modules Python}
+
+\lstinputlisting[style=codefull, caption={Modèle de configuration (\texttt{config.example.py})}, label={lst:full-config}]{../../src/config.example.py}
+
+\lstinputlisting[style=codefull, caption={Connexion Oracle (\texttt{db.py})}, label={lst:full-db}]{../../src/db.py}
+
+\lstinputlisting[style=codefull, caption={Validation des saisies (\texttt{utils.py})}, label={lst:full-utils}]{../../src/utils.py}
+
+\lstinputlisting[style=codefull, caption={Affichage et recherche des films (\texttt{films.py})}, label={lst:full-films}]{../../src/films.py}
+
+\lstinputlisting[style=codefull, caption={Ajout d'un film (\texttt{ajout\_film.py})}, label={lst:full-ajout}]{../../src/ajout_film.py}
+
+\lstinputlisting[style=codefull, caption={Utilisateurs, notes et classement (\texttt{ratings.py})}, label={lst:full-ratings}]{../../src/ratings.py}
+
+\lstinputlisting[style=codefull, caption={Menu principal (\texttt{main.py})}, label={lst:full-main}]{../../src/main.py}
+
+\end{spacing}

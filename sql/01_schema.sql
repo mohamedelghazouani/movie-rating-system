@@ -15,7 +15,7 @@ CREATE TABLE genre (
 CREATE TABLE film (
     id_film        NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     titre          VARCHAR2(200) NOT NULL,
-    annee_sortie   NUMBER(4) CHECK (annee_sortie BETWEEN 1888 AND 2100)
+    annee_sortie   NUMBER(4) CONSTRAINT ck_annee_sortie CHECK (annee_sortie BETWEEN 1888 AND 2100)
 );
 
 -- Table d'association FILM_GENRE (vient de l'association APPARTIENT (0,N)-(0,N))
@@ -37,7 +37,7 @@ CREATE TABLE utilisateur (
 -- Table NOTE (cardinalites (1,1) : la cle etrangere est dans NOTE)
 CREATE TABLE note (
     id_note           NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    valeur_note       NUMBER(1) NOT NULL CHECK (valeur_note BETWEEN 1 AND 5),
+    valeur_note       NUMBER(1) NOT NULL CONSTRAINT ck_note_valeur CHECK (valeur_note BETWEEN 1 AND 5),
     commentaire       VARCHAR2(500),
     date_publication  DATE DEFAULT SYSDATE NOT NULL,
     id_film           NUMBER NOT NULL,

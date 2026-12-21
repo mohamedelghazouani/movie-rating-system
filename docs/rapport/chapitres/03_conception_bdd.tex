@@ -79,6 +79,58 @@ Le MLD obtenu est le suivant (clés primaires soulignées, clés étrangères pr
     \label{fig:mld}
 \end{figure}
 
+\section{Dictionnaire de données}
+
+Le tableau~\ref{tab:dictionnaire} décrit les colonnes du schéma relationnel retenu. Il complète le MLD en précisant les types Oracle, les contraintes portées par chaque colonne et leur rôle fonctionnel.
+
+\begin{table}[H]
+    \centering
+    \caption{Dictionnaire de données du schéma relationnel}
+    \label{tab:dictionnaire}
+    \scriptsize
+    \begin{tabularx}{\textwidth}{@{}p{2.5cm} p{2.4cm} p{2.7cm} X X@{}}
+        \toprule
+        \textbf{Table} & \textbf{Colonne} & \textbf{Type} & \textbf{Contrainte} & \textbf{Rôle} \\
+        \midrule
+        GENRE & \texttt{id\_genre} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique du genre. \\
+        GENRE & \texttt{libelle\_genre} & VARCHAR2(50) & NOT NULL, UNIQUE & Libellé du genre (Action, Drame, \ldots). \\
+        FILM & \texttt{id\_film} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique du film. \\
+        FILM & \texttt{titre} & VARCHAR2(200) & NOT NULL & Titre du film. \\
+        FILM & \texttt{annee\_sortie} & NUMBER(4) & NOT NULL, CHECK \texttt{ck\_annee\_sortie} (1888--2100) & Année de sortie du film. \\
+        FILM\_GENRE & \texttt{id\_film} & NUMBER & NOT NULL, PK composée, FK $\rightarrow$ FILM, CASCADE & Film de la liaison. \\
+        FILM\_GENRE & \texttt{id\_genre} & NUMBER & NOT NULL, PK composée, FK $\rightarrow$ GENRE & Genre de la liaison. \\
+        UTILISATEUR & \texttt{id\_utilisateur} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique de l'utilisateur. \\
+        UTILISATEUR & \texttt{nom\_utilisateur} & VARCHAR2(100) & NOT NULL & Nom affiché dans les évaluations. \\
+        UTILISATEUR & \texttt{email} & VARCHAR2(150) & NOT NULL, UNIQUE & Adresse électronique, identifiant de connexion. \\
+        NOTE & \texttt{id\_note} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique de l'évaluation. \\
+        NOTE & \texttt{valeur\_note} & NUMBER(1) & NOT NULL, CHECK \texttt{ck\_note\_valeur} (1--5) & Note entière attribuée au film. \\
+        NOTE & \texttt{commentaire} & VARCHAR2(500) & facultatif & Commentaire libre de l'utilisateur. \\
+        NOTE & \texttt{date\_publication} & DATE & NOT NULL, DEFAULT SYSDATE & Date d'émission de la note. \\
+        NOTE & \texttt{id\_film} & NUMBER & NOT NULL, FK $\rightarrow$ FILM, CASCADE & Film évalué. \\
+        NOTE & \texttt{id\_utilisateur} & NUMBER & NOT NULL, FK $\rightarrow$ UTILISATEUR & Auteur de l'évaluation. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Justifications de conception}
+\label{sec:justifications-conception}
+
+\subsection{Table de jonction FILM\_GENRE et première forme normale}
+
+Un film peut appartenir à plusieurs genres (Inception relève à la fois d'Action et de Science-fiction). Stocker ces genres dans une seule colonne du type \texttt{genres VARCHAR2} contenant par exemple \texttt{'Action, Science-fiction'} violerait la \textbf{première forme normale (1FN)} : le domaine d'une colonne relationnelle doit être atomique, c'est-à-dire une valeur indivisible, et non une liste de valeurs. Une telle colonne empêcherait en outre de déclarer une clé étrangère vers \texttt{GENRE}, rendrait la recherche par genre dépendante de \texttt{LIKE} et rendrait impossible la garantie que chaque genre cité existe réellement.
+
+La table de jonction \texttt{FILM\_GENRE}(\texttt{id\_film}, \texttt{id\_genre}) résout ce problème : chaque ligne contient un couple atomique, la clé primaire composée interdit les doublons, et les deux clés étrangères garantissent l'existence du film et du genre. Cette dissociation traduit directement l'association (0,N)--(0,N) \texttt{APPARTIENT} du MCD et permet des requêtes simples par jointure (Q1, Q2, Q9).
+
+\subsection{Propagation des suppressions : CASCADE sur FILM, pas sur UTILISATEUR}
+
+Les clés étrangères vers \texttt{FILM} (\texttt{fk\_fg\_film} et \texttt{fk\_note\_film}) déclarent \texttt{ON DELETE CASCADE}. Un genre associé à un film et une note portant sur un film sont des données \emph{dépendantes} : elles n'ont pas de sens si le film disparaît. La suppression doit donc les effacer avec lui, sinon la base conserverait des liaisons et des évaluations orphelines qui fausseraient les classements (moyennes calculées sur des films inexistants).
+
+En revanche, la clé étrangère \texttt{fk\_note\_user} vers \texttt{UTILISATEUR} ne comporte pas de \texttt{CASCADE}. Un utilisateur est une entité autonome et ses notes ont une valeur historique : supprimer un compte ne doit pas effacer silencieusement toutes ses évaluations, qui contribuent aux moyennes affichées. Le comportement par défaut (\texttt{ON DELETE NO ACTION}) refuse donc la suppression tant que des notes référencent l'utilisateur ; le traitement explicite consiste d'abord à anonymiser ou à transférer puis à supprimer les notes concernées. Le même raisonnement s'applique à \texttt{fk\_fg\_genre} : la suppression d'un genre est refusée s'il est encore utilisé, ce qui évite de modifier la signification des films existants.
+
+\subsection{Nommage des contraintes de domaine}
+
+Les deux contraintes \texttt{CHECK} sont nommées \texttt{ck\_annee\_sortie} (année entre 1888 et 2100) et \texttt{ck\_note\_valeur} (note entière entre 1 et 5). Un nom explicite rend les messages d'erreur Oracle directement exploitables : une violation affiche \texttt{ORA-02290: check constraint (CK\_NOTE\_VALEUR) violated}, ce qui identifie la règle enfreinte sans avoir à interroger le catalogue \texttt{USER\_CONSTRAINTS}. Les clés étrangères et les clés primaires sont également nommées dans le script (\texttt{pk\_film\_genre}, \texttt{fk\_note\_film}, \texttt{fk\_note\_user}, etc.) pour la même raison.
+
 \section{Clés primaires et clés étrangères}
 
 Les clés primaires identifient de manière unique chaque enregistrement. Les clés étrangères assurent les liens entre les tables et garantissent la cohérence référentielle.
@@ -107,6 +159,6 @@ Les contraintes définies dans le script SQL garantissent la qualité et la coh�
 \begin{itemize}
     \item \textbf{Intégrité d'entité} : chaque table possède une clé primaire (\texttt{IDENTITY}) non nulle et unique.
     \item \textbf{Intégrité référentielle} : \texttt{FILM\_GENRE} référence \texttt{FILM} et \texttt{GENRE} ; \texttt{NOTE} référence \texttt{FILM} et \texttt{UTILISATEUR}. Les suppressions sur \texttt{FILM} sont propagées (\texttt{ON DELETE CASCADE}) vers \texttt{FILM\_GENRE} et \texttt{NOTE}.
-    \item \textbf{Intégrité de domaine} : la note est contrôlée par \texttt{CHECK (valeur\_note BETWEEN 1 AND 5)} (type \texttt{NUMBER(1)} : la note est un entier compris entre 1 et 5). L'année de sortie est contrôlée par \texttt{CHECK (annee\_sortie BETWEEN 1888 AND 2100)}.
+    \item \textbf{Intégrité de domaine} : la note (type \texttt{NUMBER(1)}) est contrôlée par \texttt{ck\_note\_valeur} (valeur entre 1 et 5) et l'année de sortie par \texttt{ck\_annee\_sortie} (1888--2100). Ces noms apparaissent dans les messages d'erreur Oracle (section~\ref{sec:justifications-conception}).
     \item \textbf{Contraintes d'unicité / obligation} : \texttt{libelle\_genre} est \texttt{UNIQUE} et \texttt{NOT NULL} ; \texttt{email} est \texttt{UNIQUE} et \texttt{NOT NULL} ; les champs obligatoires (\texttt{titre}, \texttt{nom\_utilisateur}, \texttt{valeur\_note}, clés étrangères de \texttt{NOTE}) sont \texttt{NOT NULL}.
 \end{itemize}

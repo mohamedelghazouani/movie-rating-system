@@ -17,6 +17,9 @@
 % -------------------- Pages liminaires (chiffres romains) --------------------
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
+\input{pages/resume}
+\cleardoublepage
+
 \tableofcontents
 \cleardoublepage
 
@@ -26,7 +29,7 @@
 \listoftables
 \cleardoublepage
 
-\lstlistoflistings
+\input{pages/glossaire}
 \cleardoublepage
 
 % -------------------- Corps du rapport (chiffres arabes) --------------------
@@ -44,11 +47,10 @@
 
 % -------------------- Annexes --------------------
 \appendix
-\input{annexes/annexe_a_scripts}
-\input{annexes/annexe_b_mcd_mld}
+\input{annexes/annexe_a_code_complet}
+\input{annexes/annexe_b_installation}
 \input{annexes/annexe_c_jeu_donnees}
 \input{annexes/annexe_d_captures}
-\input{annexes/annexe_e_requetes}
 
 % -------------------- Bibliographie / Webographie --------------------
 \cleardoublepage

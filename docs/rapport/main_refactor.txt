@@ -1,0 +1,2229 @@
+École Nationale de l’Intelligence Artificielle et du Digital,
+                         Berkane
+                     1re année cycle d’ingénieur
+                            Filière : SID
+                   Année universitaire : 2026/2027
+
+
+
+
+Développement d’une application de
+gestion et d’évaluation de films avec
+          Python et Oracle
+                   Movie Rating System
+
+
+
+                        Module : IBDA
+                           Mini-projet
+
+
+
+Réalisé par :                                            Encadré par :
+ELGHAZOUANI Mohamed                                  Pr. Houda BENHAR
+EL JANDOUZ Daoud
+NACHAT Ilyass
+
+                         21 décembre 2026
+Résumé
+   Ce mini-projet, réalisé dans le cadre du module IBDA, a porté sur le développement d’une
+application console de gestion et d’évaluation de films (Movie Rating System). L’objectif
+était de concevoir une base de données relationnelle sous Oracle, puis de développer une
+application Python capable d’interagir avec cette base pour gérer un catalogue de films et
+les évaluations des utilisateurs.
+   Le travail a couvert la modélisation des données (MCD/MLD), la création des tables et
+des contraintes d’intégrité sous Oracle, l’écriture de requêtes SQL (recherche, jointures,
+agrégations, classement par note moyenne) et l’implémentation d’un menu console en
+Python. La connexion à Oracle a été réalisée via la bibliothèque oracledb, avec des
+requêtes paramétrées et une gestion appropriée des transactions.
+   Ce rapport présente la démarche de conception, les choix techniques, l’organisation du
+travail en équipe ainsi que les scénarios de test réalisés pour valider le bon fonctionnement
+de l’application.
+
+
+
+Mots-clés : base de données, Oracle, Python, SQL, films, évaluation.
+
+
+
+
+                                              i
+Abstract
+   This mini-project, carried out as part of the IBDA module, focuses on the development
+of a console application for movie management and rating (Movie Rating System). The
+objective is to design a relational database in Oracle and to build a Python application
+that interacts with this database to manage a movie catalog and user ratings.
+   The work included data modeling (conceptual and logical models), creation of Oracle
+tables and integrity constraints, SQL queries (search, joins, aggregations, ranking by average
+rating), and the implementation of a Python console menu. The Oracle connection was
+handled through the oracledb library, using parameterized queries and proper transaction
+management.
+   This report presents the design approach, technical choices, team organization, and test
+scenarios carried out to validate the application’s behavior.
+
+
+
+Keywords : database, Oracle, Python, SQL, movies, rating.
+
+
+
+
+                                              ii
+Table des matières
+
+Résumé                                                                                           i
+
+Abstract                                                                                        ii
+
+Glossaire                                                                                     viii
+
+1 Introduction                                                                                  1
+  1.1   Contexte . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      1
+  1.2   Problématique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       1
+  1.3   Objectifs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     1
+  1.4   Plan du rapport . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       2
+
+2 Contexte et objectifs                                                                         3
+  2.1   Présentation du sujet . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       3
+  2.2   Fonctionnalités attendues     . . . . . . . . . . . . . . . . . . . . . . . . . . .     3
+  2.3   Objectifs pédagogiques . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        4
+  2.4   Outils et technologies . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      4
+
+3 Conception de la base de données                                                              6
+  3.1   Modèle conceptuel de données (MCD) . . . . . . . . . . . . . . . . . . . .              6
+  3.2   Règles de passage du MCD au MLD . . . . . . . . . . . . . . . . . . . . .               7
+        3.2.1   Entités . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     7
+        3.2.2   Association APPARTIENT (N,N) . . . . . . . . . . . . . . . . . . .              7
+        3.2.3   Association ÉMET (1,N) . . . . . . . . . . . . . . . . . . . . . . . .          8
+        3.2.4   Association CONCERNE (1,N) . . . . . . . . . . . . . . . . . . . .              8
+  3.3   Modèle logique de données (MLD) . . . . . . . . . . . . . . . . . . . . . . .           8
+  3.4   Clés primaires et clés étrangères . . . . . . . . . . . . . . . . . . . . . . . .       9
+  3.5   Contraintes d’intégrité . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       9
+
+4 Création de la base sous Oracle                                                              11
+
+
+                                              iii
+Movie Rating System                                                        Table des matières
+
+
+
+   4.1   Scripts de création des tables . . . . . . . . . . . . . . . . . . . . . . . . . 11
+   4.2   Contraintes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+   4.3   Migration d’une base existante . . . . . . . . . . . . . . . . . . . . . . . . . 12
+   4.4 Jeu de données de test . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5 Requêtes SQL                                                                             14
+   5.1 Affichage et recherche . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+   5.2 Jointures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+   5.3 Agrégations et regroupements . . . . . . . . . . . . . . . . . . . . . . . . . 15
+   5.4   Classement par note moyenne . . . . . . . . . . . . . . . . . . . . . . . . . 15
+
+6 Application Python                                                                       16
+   6.1 Architecture du code . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+   6.2   Connexion à Oracle (oracledb) . . . . . . . . . . . . . . . . . . . . . . . . . 17
+   6.3   Requêtes paramétrées . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+   6.4   Menu console . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+   6.5   Séquence d’une évaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+   6.6   Gestion des erreurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+
+7 Organisation du travail en équipe                                                        20
+   7.1   Méthodologie . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+   7.2   Répartition des rôles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+   7.3   Outils collaboratifs (Git/GitHub) . . . . . . . . . . . . . . . . . . . . . . . 21
+         7.3.1   Workflow Git appliqué . . . . . . . . . . . . . . . . . . . . . . . . . 21
+   7.4   Calendrier de réalisation . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+   7.5   Difficultés rencontrées . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+
+8 Tests et résultats                                                                       23
+   8.1   Scénarios de test . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+   8.2 Vérification des résultats . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+   8.3   Captures d’écran . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+   8.4   Limites constatées   . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+
+
+
+
+                                             iv
+Movie Rating System                                                          Table des matières
+
+
+
+9 Conclusion et perspectives                                                                 28
+   9.1   Bilan . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+   9.2   Difficultés . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+   9.3 Améliorations possibles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+
+A Code source complet                                                                        29
+   A.1 Scripts SQL . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+   A.2 Modules Python . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+B Guide d’installation et d’exécution                                                        39
+   B.1 Prérequis      . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+   B.2 Installation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+   B.3 Préparation de la base Oracle . . . . . . . . . . . . . . . . . . . . . . . . . 39
+   B.4 Configuration de la connexion . . . . . . . . . . . . . . . . . . . . . . . . . 39
+   B.5 Lancement de l’application . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+
+C Jeu de données de test                                                                     41
+
+D Captures des cas d’erreur                                                                  42
+
+Bibliographie / Webographie                                                                  43
+
+
+
+
+                                               v
+Table des figures
+
+ 3.1   Modèle conceptuel de données (MCD) : quatre entités, trois associations .            7
+ 3.2   Modèle logique de données (MLD) . . . . . . . . . . . . . . . . . . . . . . .        9
+
+ 6.1 Architecture en couches de l’application . . . . . . . . . . . . . . . . . . . . 17
+ 6.2   Organigramme du menu console . . . . . . . . . . . . . . . . . . . . . . . . 18
+ 6.3   Diagramme de séquence : évaluation d’un film (option 4) . . . . . . . . . . 19
+
+ 7.1 Tableau Kanban utilisé pour le suivi des tâches sur GitHub . . . . . . . . . 20
+ 7.2 Workflow Git réel : travail direct sur main, Pull avant / Push après . . . . 21
+ 7.3   Calendrier réel de réalisation (14–20 décembre 2026), tâches menées en
+       parallèle . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+
+ 8.1 Affichage de la liste des films (option 1, après exécution des tests) . . . . . 24
+ 8.2   Recherche d’un film (option 2, après exécution des tests) . . . . . . . . . . 25
+ 8.3 Ajout d’un film (option 3, après exécution des tests) . . . . . . . . . . . . . 25
+ 8.4   Évaluation d’un film avec une note entière (option 4, après exécution des
+       tests) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+ 8.5   Classement des films les mieux notés (option 5, après exécution des tests) . 26
+
+
+
+
+                                            vi
+Liste des tableaux
+
+ 2.1   Outils et technologies du projet . . . . . . . . . . . . . . . . . . . . . . . .      5
+
+ 3.1   Clés primaires et clés étrangères (schéma final) . . . . . . . . . . . . . . . .      9
+
+ 4.1   Contraintes définies dans le schéma Oracle . . . . . . . . . . . . . . . . . . 12
+
+ 7.1   Répartition des rôles dans l’équipe       . . . . . . . . . . . . . . . . . . . . . . 21
+
+ 8.1   Scénarios de tests fonctionnels (base reconstruite puis scénario rejoué) . . . 23
+
+ C.1 Jeu de données initial (extrait) . . . . . . . . . . . . . . . . . . . . . . . . . 41
+
+
+
+
+                                           vii
+Glossaire
+ACID    Atomicité, Cohérence, Isolation, Durabilité : propriétés garantissant la
+        fiabilité des transactions dans un SGBD.
+
+DSN    Data Source Name : chaîne de connexion décrivant l’adresse du service
+       Oracle (hôte, port, service), par exemple localhost:1521/FREEPDB1.
+
+FK     Foreign Key (clé étrangère) : attribut d’une table qui référence la clé
+       primaire d’une autre table pour garantir l’intégrité référentielle.
+
+MCD     Modèle Conceptuel de Données : représentation des entités, associations
+        et cardinalités du système, indépendamment de l’implémentation.
+
+MLD    Modèle Logique de Données : traduction du MCD en schéma relationnel
+       (tables, colonnes, clés primaires et étrangères).
+
+PK     Primary Key (clé primaire) : identifiant unique d’une ligne dans une
+       table.
+
+SGBD    Système de Gestion de Base de Données : logiciel qui stocke, organise
+        et sécurise les données (ici Oracle AI Database).
+
+
+
+
+                                viii
+1        Introduction
+   Ce chapitre présente le contexte du mini-projet, la problématique abordée, les objectifs
+visés et l’organisation du présent rapport.
+
+
+
+1.1 Contexte
+
+   La gestion de données structurées est un besoin central dans de nombreuses applications.
+Dans le domaine du cinéma, il est utile de disposer d’un système permettant de consulter
+un catalogue de films, de rechercher des informations et de recueillir les avis des utilisateurs
+sous forme de notes.
+   Ce mini-projet s’inscrit dans le module IBDA et consiste à développer une application
+console de gestion et d’évaluation de films (Movie Rating System). L’application s’appuie
+sur une base de données Oracle pour le stockage des données et sur le langage Python
+pour l’interface utilisateur et l’exécution des requêtes SQL.
+
+
+
+1.2 Problématique
+
+    Comment concevoir et implémenter une application simple, fiable et cohérente permet-
+tant de gérer un catalogue de films et les évaluations des utilisateurs, tout en garantissant
+l’intégrité des données dans une base Oracle ?
+   La problématique implique à la fois la conception du modèle de données, la mise en
+place des contraintes d’intégrité, l’écriture de requêtes SQL pertinentes et le développement
+d’une application Python capable de communiquer correctement avec la base de données.
+
+
+
+1.3 Objectifs
+
+    Les objectifs du projet sont les suivants :
+
+  — Comprendre et exploiter un Modèle Conceptuel de Données (MCD) puis le traduire
+    en Modèle Logique de Données (MLD).
+
+  — Créer une base de données Oracle avec les tables, clés primaires, clés étrangères et
+    contraintes d’intégrité nécessaires.
+
+
+
+                                                  1
+Movie Rating System                                               Chapitre 1. Introduction
+
+
+
+  — Manipuler les données à l’aide de requêtes SQL (affichage, recherche, jointures,
+    agrégations, classement).
+
+  — Développer une application console Python connectée à Oracle via oracledb.
+
+  — Mettre en œuvre un travail d’équipe structuré avec un suivi de version sur Git/GitHub.
+
+
+
+1.4 Plan du rapport
+
+   Le rapport est organisé comme suit. Le chapitre 2 présente le contexte et les objectifs
+du projet. Le chapitre 3 décrit la conception de la base de données (MCD, passage au
+MLD, contraintes). Le chapitre 4 détaille la création de la base sous Oracle. Le chapitre 5
+présente les requêtes SQL utilisées. Le chapitre 6 décrit l’architecture de l’application
+Python. Le chapitre 7 expose l’organisation du travail en équipe. Le chapitre 8 présente
+les scénarios de test et la vérification de la cohérence des données. Enfin, le chapitre 9
+conclut le rapport et propose des perspectives d’amélioration.
+
+
+
+
+                                            2
+2        Contexte et objectifs
+  Ce chapitre précise le sujet du mini-projet, les fonctionnalités attendues, les objectifs
+pédagogiques ainsi que les outils et technologies utilisés.
+
+
+
+2.1 Présentation du sujet
+
+   Le sujet du mini-projet est le développement d’une application console de gestion et
+d’évaluation de films (Movie Rating System). L’application doit permettre de consulter un
+catalogue de films, de rechercher un film, d’ajouter un nouveau film et d’enregistrer les
+évaluations (notes et commentaires) attribuées par des utilisateurs.
+    Les données manipulées par l’application (films, utilisateurs, notes) sont stockées dans
+une base de données Oracle. Le programme Python joue le rôle d’interface : il affiche un
+menu, recueille les saisies de l’utilisateur, exécute des requêtes SQL sur la base Oracle puis
+affiche les résultats.
+
+
+
+2.2 Fonctionnalités attendues
+
+  L’application console doit proposer un menu principal offrant les fonctionnalités sui-
+vantes :
+
+  — 1. Afficher tous les films : afficher la liste des films enregistrés (identifiant, titre,
+    année de sortie, genres).
+
+  — 2. Rechercher un film : rechercher un film à partir de son titre ou d’un mot-clé.
+
+  — 3. Ajouter un nouveau film : saisir le titre, l’année de sortie et les genres d’un
+    nouveau film.
+
+  — 4. Évaluer un film : sélectionner un utilisateur, sélectionner un film, saisir une
+    note (entre 1 et 5) et éventuellement un commentaire, puis enregistrer l’évaluation.
+
+  — 5. Afficher les films les mieux notés : afficher le classement des films selon la
+    note moyenne, calculée à partir des données stockées dans Oracle.
+
+  — 0. Quitter : fermer proprement la connexion à la base de données et terminer
+    l’application.
+
+    Pour l’évaluation, l’application identifie l’utilisateur par sélection de son identifiant
+
+
+                                              3
+Movie Rating System                                         Chapitre 2. Contexte et objectifs
+
+
+
+dans la liste des utilisateurs existants (sans mécanisme d’authentification complet), confor-
+mément au sujet.
+
+
+
+2.3 Objectifs pédagogiques
+
+  Ce mini-projet vise à mettre en pratique les notions suivantes :
+
+  — Comprendre et interpréter un Modèle Conceptuel de Données (MCD).
+
+  — Traduire un MCD en Modèle Logique de Données (MLD) en appliquant les règles de
+    passage au modèle relationnel.
+
+  — Identifier les clés primaires et les clés étrangères.
+
+  — Créer des tables Oracle avec les contraintes d’intégrité nécessaires.
+
+  — Manipuler les données avec SQL (jointures, agrégations, regroupements).
+
+  — Établir une connexion entre Python et Oracle, exécuter des requêtes SQL et gérer
+    les transactions.
+
+  — Structurer un programme Python interactif à l’aide de fonctions, conditions et
+    boucles.
+
+
+
+2.4 Outils et technologies
+
+  Les outils et technologies utilisés pour le projet sont résumés dans le tableau ci-dessous.
+
+
+
+
+                                             4
+Movie Rating System                                       Chapitre 2. Contexte et objectifs
+
+
+
+                      Table 2.1 – Outils et technologies du projet
+
+Outil / Technologie                                        Rôle
+
+Oracle AI Database 26ai Free (26.0.2, service FREEPDB1)    Système de gestion de base de
+                                                           données relationnelle pour le
+                                                           stockage des films, utilisateurs
+                                                           et notes.
+SQL / SQL Developer                                        Définition du schéma (tables,
+                                                           contraintes) et exécution des
+                                                           requêtes SQL.
+Python 3.8.10                                              Langage de développement de
+                                                           l’application console.
+oracledb 3.0.0                                             Bibliothèque Python pour la
+                                                           connexion à Oracle et l’exécu-
+                                                           tion de requêtes SQL paramé-
+                                                           trées.
+Git / GitHub                                               Gestion de versions et collabo-
+                                                           ration au sein de l’équipe.
+VS Code / éditeur de texte                                 Édition du code source Python
+                                                           et SQL.
+LaTeX                                                      Rédaction du présent rapport.
+
+
+
+
+                                           5
+3        Conception de la base de données
+  Ce chapitre présente la démarche de conception de la base de données du système Movie
+Rating System, depuis le modèle conceptuel jusqu’au modèle logique relationnel.
+
+
+
+3.1 Modèle conceptuel de données (MCD)
+
+   Le Modèle Conceptuel de Données (MCD) décrit les entités du système et les associations
+entre elles, indépendamment de l’implémentation technique. Le modèle retenu comporte
+quatre entités :
+
+  — FILM : identifiant (id_film), titre, année de sortie.
+
+  — GENRE : identifiant (id_genre), libellé du genre.
+
+  — UTILISATEUR : identifiant (id_utilisateur), nom d’utilisateur, e-mail.
+
+  — NOTE : identifiant (id_note), valeur de la note (entier de 1 à 5), commentaire,
+    date de publication.
+
+    Il comporte également trois associations, avec les cardinalités suivantes :
+
+  — APPARTIENT entre FILM et GENRE : association de type N,N (cardinalités
+    (0,N) de part et d’autre). Un film peut appartenir à plusieurs genres et un genre
+    peut être associé à plusieurs films.
+
+  — ÉMET entre UTILISATEUR et NOTE : cardinalités (1,1) du côté UTILISA-
+    TEUR et (0,N) du côté NOTE. Un utilisateur peut émettre de 0 à N notes ; une
+    note est émise par exactement un utilisateur.
+
+  — CONCERNE entre NOTE et FILM : cardinalités (1,1) du côté FILM et (0,N)
+    du côté NOTE. Un film peut être concerné par de 0 à N notes ; une note concerne
+    exactement un film.
+
+
+
+
+                                             6
+Movie Rating System                             Chapitre 3. Conception de la base de données
+
+
+
+
+Figure 3.1 – Modèle conceptuel de données (MCD) : quatre entités, trois associations
+
+
+Source : énoncé du mini-projet.
+
+
+
+3.2 Règles de passage du MCD au MLD
+
+   La traduction du MCD en Modèle Logique de Données (MLD) relationnel suit les règles
+classiques, appliquées ici à chaque élément du modèle.
+
+
+3.2.1 Entités
+
+  Chaque entité devient une relation (table) dont les attributs deviennent des colonnes et
+dont l’identifiant devient la clé primaire :
+
+  — FILM(id_film, titre, annee_sortie)
+
+  — GENRE(id_genre, libelle_genre)
+
+  — UTILISATEUR(id_utilisateur, nom_utilisateur, email)
+
+  — NOTE(id_note, valeur_note, commentaire, date_publication)
+
+
+3.2.2 Association APPARTIENT (N,N)
+
+   Une association de type N,N se traduit par une table de jonction dont la clé primaire
+est composée des clés primaires des deux entités reliées. L’association APPARTIENT donne
+
+                                            7
+Movie Rating System                               Chapitre 3. Conception de la base de données
+
+
+
+donc la relation FILM_GENRE(#id_film, #id_genre) : chaque paire (film, genre) est unique
+et les deux colonnes sont des clés étrangères vers FILM et GENRE.
+
+
+3.2.3 Association ÉMET (1,N)
+
+   Une association de type 1,N se traduit par une clé étrangère placée du côté N, c’est-à-dire
+dans la relation qui porte la cardinalité multiple. Pour ÉMET, la clé id_utilisateur est
+ajoutée à NOTE. Elle est NOT NULL car la cardinalité (1,1) du côté UTILISATEUR impose
+qu’une note appartienne à un utilisateur existant.
+
+
+3.2.4 Association CONCERNE (1,N)
+
+  De la même manière, l’association CONCERNE se traduit par l’ajout de la clé étrangère
+id_film dans NOTE, elle aussi NOT NULL : une note concerne exactement un film, tandis
+qu’un film peut avoir de 0 à N notes.
+
+
+
+3.3 Modèle logique de données (MLD)
+
+  Le MLD obtenu est le suivant (clés primaires soulignées, clés étrangères précédées de
+#) :
+
+  — GENRE(id_genre, libelle_genre)
+
+  — FILM(id_film, titre, annee_sortie)
+
+  — FILM_GENRE(#id_film, #id_genre)
+
+  — UTILISATEUR(id_utilisateur, nom_utilisateur, email)
+
+  — NOTE(id_note, valeur_note, commentaire, date_publication,
+      #id_film, #id_utilisateur)
+
+
+
+
+                                              8
+Movie Rating System                              Chapitre 3. Conception de la base de données
+
+
+
+
+                   Figure 3.2 – Modèle logique de données (MLD)
+
+
+
+3.4 Clés primaires et clés étrangères
+
+   Les clés primaires identifient de manière unique chaque enregistrement. Les clés étran-
+gères assurent les liens entre les tables et garantissent la cohérence référentielle.
+
+              Table 3.1 – Clés primaires et clés étrangères (schéma final)
+
+Table            Clé primaire          Clé(s) étrangère(s)
+
+GENRE            id_genre              —
+FILM             id_film               —
+FILM_GENRE       (id_film, id_genre)   id_film      →     FILM(id_film),      id_genre    →
+                                       GENRE(id_genre)
+UTILISATEUR      id_utilisateur        —
+NOTE             id_note               id_film → FILM(id_film), id_utilisateur → UTILISA-
+                                       TEUR(id_utilisateur)
+
+
+
+
+3.5 Contraintes d’intégrité
+
+  Les contraintes définies dans le script SQL garantissent la qualité et la cohérence des
+données :
+
+
+
+                                            9
+Movie Rating System                        Chapitre 3. Conception de la base de données
+
+
+
+  — Intégrité d’entité : chaque table possède une clé primaire (IDENTITY) non nulle et
+    unique.
+
+  — Intégrité référentielle : FILM_GENRE référence FILM et GENRE ; NOTE référence FILM
+    et UTILISATEUR. Les suppressions sur FILM sont propagées (ON DELETE CASCADE)
+    vers FILM_GENRE et NOTE.
+
+  — Intégrité de domaine : la note est contrôlée par CHECK (valeur_note BETWEEN
+    1 AND 5) (type NUMBER(1) : la note est un entier compris entre 1 et 5). L’année de
+    sortie est contrôlée par CHECK (annee_sortie BETWEEN 1888 AND 2100).
+
+  — Contraintes d’unicité / obligation : libelle_genre est UNIQUE et NOT NULL ;
+    email est UNIQUE et NOT NULL ; les champs obligatoires (titre, nom_utilisateur,
+    valeur_note, clés étrangères de NOTE) sont NOT NULL.
+
+
+
+
+                                         10
+4        Création de la base sous Oracle
+   Ce chapitre décrit la mise en place de la base de données sous Oracle : création des
+tables, définition des contraintes et insertion d’un jeu de données de test.
+
+
+
+4.1 Scripts de création des tables
+
+   Les tables sont créées dans un ordre compatible avec les dépendances référentielles :
+GENRE, FILM et UTILISATEUR sont créées avant les tables dépendantes FILM_GENRE et NOTE.
+Pour repartir d’une base propre, le script 00_reset.sql supprime d’abord ces tables dans
+l’ordre inverse des dépendances, puis 01_schema.sql et 02_seed.sql recréent le schéma
+et le jeu de données initial.
+    Les types Oracle utilisés sont notamment NUMBER (identifiants, note, année), VARCHAR2
+(libellés, titre, e-mail, commentaire) et DATE (date de publication). Les clés primaires sont
+générées automatiquement avec GENERATED ALWAYS AS IDENTITY.
+  Le script complet 01_schema.sql est reproduit en annexe A (extrait A.2). La table
+FILM_GENRE porte une clé primaire composée et deux clés étrangères ; la table NOTE vérifie
+que valeur_note est un entier entre 1 et 5.
+
+
+
+4.2 Contraintes
+
+    Les contraintes effectivement définies dans le script sont :
+
+
+
+
+                                              11
+Movie Rating System                                  Chapitre 4. Création de la base sous Oracle
+
+
+
+                  Table 4.1 – Contraintes définies dans le schéma Oracle
+
+Table              Type                                   Détail
+
+GENRE              PK / UNIQUE / NOT NULL                 id_genre       PK ;          libelle_genre
+                                                          UNIQUE, NOT NULL.
+FILM               PK / CHECK / NOT NULL                  id_film PK ; titre NOT NULL ;
+                                                          annee_sortie CHECK 1888–2100.
+FILM_GENRE         PK composée / FK                       PK (id_film, id_genre) ; FK vers
+                                                          FILM (CASCADE) et GENRE.
+UTILISATEUR        PK / UNIQUE / NOT NULL                 id_utilisateur PK ; email UNIQUE,
+                                                          NOT NULL ; nom_utilisateur NOT
+                                                          NULL.
+NOTE               PK / FK / CHECK / NOT NULL             id_note     PK ;        FK    vers     FILM
+                                                         (CASCADE)           et    UTILISATEUR ;
+                                                          valeur_note     CHECK           1–5,   NOT
+                                                          NULL ; date_publication DEFAULT
+                                                          SYSDATE, NOT NULL.
+
+
+
+
+4.3 Migration d’une base existante
+
+   Si la base Oracle a déjà été créée avec une colonne valeur_note de type NUMBER(2,1)
+(version antérieure acceptant les décimales), il faut la convertir avant d’utiliser l’application :
+ 1    ALTER TABLE note MODIFY (valeur_note NUMBER(1));
+
+                   Extrait de code 4.1 – Migration vers une note entière
+
+   Après cette commande, la note est un entier compris entre 1 et 5, conformément au
+script 01_schema.sql et à l’application Python. Les évaluations déjà enregistrées avec
+une valeur décimale doivent être vérifiées : Oracle arrondit la valeur lors du changement
+de type.
+
+
+
+4.4 Jeu de données de test
+
+   Le script 02_seed.sql insère un jeu de données cohérent pour tester les requêtes et
+l’application :
+
+     — 5 genres : Action, Science-fiction, Drame, Romance, Animation.
+
+     — 4 films : Inception (2010), Titanic (1997), Interstellar (2014), Princess Mononoke
+       (1997).
+
+                                                12
+Movie Rating System                               Chapitre 4. Création de la base sous Oracle
+
+
+
+  — 7 lignes dans FILM_GENRE (4 instructions INSERT...SELECT produisant 2 + 2 + 2
+    + 1 liaisons, dont des films multi-genres, ex. Inception → Action, Science-fiction).
+
+  — 3 utilisateurs : Alice, Bob, Mohamed.
+
+  — 4 évaluations : Inception (5/5 par Alice, 4/5 par Bob), Titanic (3/5 par Alice),
+    Interstellar (5/5 par Mohamed), avec commentaires.
+
+   Le détail des insertions est donné par l’extrait A.3 en annexe A : les genres et les films
+sont insérés d’abord, puis les liaisons FILM_GENRE sont obtenues par INSERT...SELECT
+afin de récupérer les identifiants générés automatiquement.
+
+
+
+
+                                             13
+5        Requêtes SQL
+  Ce chapitre présente les requêtes SQL utilisées par l’application (fichier 03_queries.sql)
+pour consulter, rechercher et analyser les données stockées dans la base Oracle.
+
+
+
+5.1 Affichage et recherche
+
+   Les requêtes Q1 et Q2 reposent sur la même projection : identifiant, titre, année et
+genres agrégés avec LISTAGG, soit la colonne GENRES visible en figure 8.2. Q1 liste tous les
+films ; Q2 ajoute un filtre LIKE insensible à la casse, avec le paramètre nommé :mot côté
+Python. Les extraits ci-dessous sont importés du fichier 03_queries.sql livré.
+ 1   -- Q1. Afficher tous les films avec leurs genres (jointures + LISTAGG)
+ 2   SELECT f.id_film, f.titre, f.annee_sortie,
+ 3          NVL(LISTAGG(g.libelle_genre, ’, ’)
+ 4              WITHIN GROUP (ORDER BY g.libelle_genre), ’-’) AS genres
+ 5   FROM film f
+ 6   LEFT JOIN film_genre fg ON f.id_film = fg.id_film
+ 7   LEFT JOIN genre g ON fg.id_genre = g.id_genre
+ 8   GROUP BY f.id_film, f.titre, f.annee_sortie
+ 9   ORDER BY f.id_film;
+
+               Extrait de code 5.1 – Affichage des films avec genres (Q1)
+
+ 1   -- Q2. Rechercher un film par mot-clé (insensible à la casse)
+ 2   -- Même requête que Q1 avec un filtre ; en Python, le mot-clé est transmis
+ 3   -- au paramètre nommé :mot (voir films.py, REQUETE_FILMS).
+ 4   SELECT f.id_film, f.titre, f.annee_sortie,
+ 5          NVL(LISTAGG(g.libelle_genre, ’, ’)
+ 6              WITHIN GROUP (ORDER BY g.libelle_genre), ’-’) AS genres
+ 7   FROM film f
+ 8   LEFT JOIN film_genre fg ON fg.id_film = fg.id_film
+ 9   LEFT JOIN genre g ON g.id_genre = fg.id_genre
+10   WHERE UPPER(f.titre) LIKE UPPER(’%inc%’)
+11   GROUP BY f.id_film, f.titre, f.annee_sortie
+12   ORDER BY f.id_film;
+
+         Extrait de code 5.2 – Recherche d’un film par mot-clé avec genres (Q2)
+
+
+
+
+                                            14
+Movie Rating System                                            Chapitre 5. Requêtes SQL
+
+
+
+
+5.2 Jointures
+
+   La requête Q5 relie les tables NOTE, FILM et UTILISATEUR pour afficher les évalua-
+tions d’un film donné avec le nom de l’utilisateur ; sa formulation complète figure dans
+l’extrait A.4 en annexe A.
+
+
+
+5.3 Agrégations et regroupements
+
+  Les fonctions d’agrégation permettent de calculer des indicateurs : moyenne (AVG),
+nombre de notes (COUNT), regroupement (GROUP BY). La requête Q6 calcule la moyenne
+par film ; Q8 filtre les films ayant une moyenne supérieure ou égale à 4 avec HAVING. Les
+deux requêtes sont reproduites dans l’extrait A.4 en annexe A.
+
+
+
+5.4 Classement par note moyenne
+
+  Deux variantes sont utilisées selon le besoin :
+
+  — Q6 (JOIN) : ne retourne que les films ayant au moins une note (utilisée pour le
+    classement « meilleurs films »).
+
+  — Q7 (LEFT JOIN) : inclut aussi les films sans note, avec NULLS LAST.
+
+   La variante Q7, qui utilise LEFT JOIN avec NULLS LAST, est également reproduite dans
+l’extrait A.4 en annexe A.
+   Des requêtes complémentaires (Q9 : nombre de films par genre ; Q10 : nombre d’éva-
+luations et moyenne donnée par utilisateur) sont fournies dans 03_queries.sql et en
+annexe A.
+
+
+
+
+                                            15
+6       Application Python
+   Ce chapitre décrit l’architecture de l’application console Python, la connexion à Oracle,
+l’utilisation de requêtes paramétrées et le fonctionnement du menu.
+
+
+
+6.1 Architecture du code
+
+   L’application livrée (version complète du code source) est organisée en modules, afin de
+séparer les responsabilités :
+
+  — main.py : point d’entrée, affichage du menu, saisies utilisateur et orchestration des
+    appels.
+
+  — db.py : ouverture de la connexion Oracle via oracledb.
+
+  — films.py : affichage de la liste des films et recherche par titre ou mot-clé, avec leurs
+    genres.
+
+  — ajout_film.py : ajout d’un film (titre, année, genres) et insertion de ses liaisons
+    dans FILM_GENRE.
+
+  — ratings.py : fonctions SQL liées aux utilisateurs et aux notes (liste utilisateurs,
+    ajout note, classement).
+
+  — utils.py : fonctions de validation des saisies (entier, intervalle, texte non vide,
+    identifiant valide, liste d’identifiants).
+
+  — config.example.py : modèle de configuration (USER, PASSWORD, DSN) à copier en
+    config.py (non versionné).
+
+   Cette organisation correspond à une architecture en couches simple : interface console
+(présentation) → fonctions métier/accès aux données (SQL) → base Oracle. Le module
+utils.py fournit des contrôles transversaux utilisés par le menu.
+
+
+
+
+                                            16
+Movie Rating System                                         Chapitre 6. Application Python
+
+
+
+                       Couche présentation (console)
+                       main.py : menu, saisies, affichage
+                                          appels de fonctions
+
+                 Couche logique applicative / accès données                   validation
+
+
+
+
+      films.py         ajout_film.py         ratings.py            utils.py
+
+
+                             Couche connexion
+                         db.py (oracledb) + config.py
+                                          SQL / transactions
+                             SGBD Oracle
+        tables FILM, GENRE, FILM_GENRE, UTILISATEUR, NOTE
+
+                 Figure 6.1 – Architecture en couches de l’application
+
+
+
+6.2 Connexion à Oracle (oracledb)
+
+  La connexion est centralisée dans db.py. La fonction get_connection() charge les pa-
+ramètres depuis config.py puis appelle oracledb.connect(user=..., password=...,
+dsn=...). En cas d’absence du fichier de configuration, un message explicite demande de
+copier config.example.py.
+   Chaque fonction qui accède à la base (dans films.py, ajout_film.py et ratings.py)
+appelle get_connection(), puis ferme sa connexion dans un bloc finally, ce qui garantit
+la libération de la ressource même en cas d’erreur. Le module main.py n’ouvre aucune
+connexion : il se contente d’appeler ces fonctions.
+  Le code complet de db.py est reproduit en annexe A (extrait A.6).
+
+
+
+6.3 Requêtes paramétrées
+
+   Les opérations SQL utilisent des paramètres nommés (:mot, :id_film, :note, etc.)
+plutôt que la concaténation de chaînes. Cela améliore la robustesse et limite les risques
+d’injection SQL.
+  La recherche réutilise la requête REQUETE_FILMS définie dans films.py. Celle-ci projette
+aussi les genres, agrégés avec LISTAGG, comme le montre la figure 8.2. Le filtre est
+
+
+                                           17
+Movie Rating System                                              Chapitre 6. Application Python
+
+
+
+injecté dans cette requête et le mot-clé est transmis au paramètre nommé :mot. Le code
+correspondant est reproduit en annexe A (extrait A.8).
+   Pour l’ajout d’une note, ratings.py transmet les identifiants, la valeur de note et le com-
+mentaire via un dictionnaire de paramètres, puis valide la transaction avec conn.commit()
+(extrait A.10 en annexe A).
+
+
+
+6.4 Menu console
+
+   Le menu console proposé par main.py est le suivant :
+
+  — 1. Afficher tous les films ;
+
+  — 2. Rechercher un film ;
+
+  — 3. Ajouter un nouveau film ;
+
+  — 4. Évaluer un film ;
+
+  — 5. Afficher les films les mieux notés ;
+
+  — 0. Quitter.
+
+   Les saisies sont contrôlées par utils.py (identifiants existants, note entre 1 et 5, année
+entre 1888 et 2100, texte non vide). En cas d’erreur Oracle pendant une option, l’application
+capture oracledb.Error, exécute conn.rollback() puis revient au menu.
+
+                                     Démarrage
+
+
+
+                                  Connexion Oracle
+
+
+
+                                   Afficher menu
+
+
+
+                                                             0
+                                  Choix utilisateur                       0. Quitter
+
+
+
+                                                                      Fermeture connexion
+                   2. Recherche
+        1. Liste films                                        5. Classement
+                                                      4. Évaluer
+                                    3. Ajout film
+
+
+
+
+                      Figure 6.2 – Organigramme du menu console
+
+                                               18
+Movie Rating System                                                                               Chapitre 6. Application Python
+
+
+
+
+6.5 Séquence d’une évaluation
+
+   La figure 6.3 illustre le déroulement d’une évaluation de film (option 4 du menu), depuis
+la saisie de l’utilisateur jusqu’à l’enregistrement dans Oracle.
+
+            Utilisateur             main.py            ratings.py                 utils.py         db.py                  Oracle
+                          choix 4
+
+                                        appel evaluer_film()
+
+                                                               saisir_entier (ids, note)
+
+                                                                    saisies valides
+
+                                                                              get_connection()
+
+                                                                                                     INSERT + COMMIT
+                                                                                                           confirmation
+                                                                            connexion retournêe
+                                       enregistrement confirmê
+                   message de succès
+
+
+
+
+        Figure 6.3 – Diagramme de séquence : évaluation d’un film (option 4)
+
+
+
+6.6 Gestion des erreurs
+
+  La gestion des erreurs est répartie entre les modules, conformément au code livré :
+
+  — Saisie utilisateur : utils.py redemande la valeur tant qu’elle est invalide (nombre,
+    intervalle, identifiant existant, texte vide).
+
+  — Base de données : chaque module accédant à Oracle (films.py, ajout_film.py,
+    ratings.py) intercepte oracledb.Error autour de ses propres requêtes. Pour les
+    opérations d’écriture, ajout_film.py et ratings.py annulent la transaction avec
+    conn.rollback() puis affichent le message d’erreur ; la connexion est fermée dans
+    un bloc finally.
+
+  — Interface console : main.py gère l’échec d’import d’un module (ImportError,
+    AttributeError) et KeyboardInterrupt. Il n’intercepte pas oracledb.Error.
+
+   Cette organisation évite les arrêts brutaux lors d’erreurs de saisie ou de contraintes
+SQL (par exemple identifiant inconnu, problème de connexion) : l’erreur est traitée dans
+le module qui a ouvert la connexion, et le menu reste disponible.
+
+
+
+
+                                                                         19
+7       Organisation du travail en équipe
+  Ce chapitre présente l’organisation humaine et technique adoptée pour réaliser le
+mini-projet.
+
+
+
+7.1 Méthodologie
+
+   L’équipe a adopté une organisation légère inspirée de Scrum (découpage en petites tâches,
+points de suivi réguliers). Le travail a été réalisé de manière incrémentale : conception de
+la base, scripts SQL, développement Python, tests manuels puis rédaction du rapport.
+  Le suivi des tâches a été fait avec un tableau de type Kanban (colonnes À faire / En
+cours / Terminé), illustré par la figure 7.1.
+
+
+
+
+       Figure 7.1 – Tableau Kanban utilisé pour le suivi des tâches sur GitHub
+
+
+
+7.2 Répartition des rôles
+
+   Les lots de travail ont été attribués par tirage au sort, puis chaque membre est resté
+responsable de ses propres fichiers afin de limiter les conflits lors des synchronisations avec
+le dépôt.
+
+
+
+
+                                              20
+Movie Rating System                                          Chapitre 7. Organisation du travail en équipe
+
+
+
+                           Table 7.1 – Répartition des rôles dans l’équipe
+
+Membre                      Rôle principal              Tâches principales
+
+ELGHAZOUANI                 Chef d’équipe,              Coordination de l’équipe (dépôt GitHub, ta-
+Mohamed                     base de données             bleau de suivi) ; conception de la base : passage
+                                                        du MCD au MLD ; scripts Oracle (création des
+                                                        tables, jeu de données de test, requêtes SQL) ;
+                                                        tests de bout en bout ; rédaction du rapport.
+
+NACHAT Ilyass               Connexion                   Connexion à Oracle avec oracledb (db.py) ; af-
+                            Python–Oracle et            fichage et recherche des films (films.py) ; classe-
+                            fonctions de                ment des films par note moyenne (ratings.py).
+                            consultation
+
+EL JANDOUZ                  Menu et                    Menu principal et boucle d’exécution (main.py) ;
+Daoud                       interaction avec           validation des saisies (utils.py) ; ajout d’un
+                            l’utilisateur              film (ajout_film.py) ; évaluation d’un film
+                                                       (ratings.py).
+
+
+
+7.3 Outils collaboratifs (Git/GitHub)
+
+   Le projet a été versionné avec Git et hébergé sur GitHub pour partager le code source
+(SQL/Python) et le rapport LaTeX. L’équipe a travaillé directement sur la branche
+main : aucune branche de fonctionnalité ni revue formelle n’a été utilisée. Pour limiter
+les écrasements, chaque fichier avait un seul responsable (un fichier = un responsable),
+comme indiqué dans le tableau 7.1. Le dépôt est disponible à l’adresse https://github.
+com/mohamedelghazouani/movie-rating-system.
+
+
+7.3.1 Workflow Git appliqué
+
+   Le workflow réellement appliqué est représenté par la figure 7.2. À chaque session, le
+membre récupère d’abord l’état du dépôt avec git pull, modifie ses propres fichiers,
+enregistre avec git add et git commit, puis publie avec git push : c’est la règle Pull
+avant / Push après.
+
+                                                                                                  cycle répété sur main
+
+            avant de travailler                                                      après modification
+   1. git pull            2. Modification de ses fichiers        3. git add + git commit            4. git push
+
+
+   Figure 7.2 – Workflow Git réel : travail direct sur main, Pull avant / Push après
+
+                                                            21
+Movie Rating System                                          Chapitre 7. Organisation du travail en équipe
+
+
+
+
+7.4 Calendrier de réalisation
+
+   Le projet a été réalisé sur une semaine, du 14 au 20 décembre 2026, avec des tâches
+menées en parallèle selon la répartition du tableau 7.1. La figure 7.3 présente ce calendrier
+réel en jours.
+
+                                           Lun 14   Mar 15   Mer 16   Jeu 17   Ven 18   Sam 19   Dim 20
+              Conception BD / MCD-MLD
+
+                     Scripts SQL Oracle
+
+                     Application Python
+
+                       Tests et captures
+
+                      Rapport / livrable
+
+
+
+
+Figure 7.3 – Calendrier réel de réalisation (14–20 décembre 2026), tâches menées en
+parallèle
+
+
+
+7.5 Difficultés rencontrées
+
+  Au cours du projet, l’équipe a rencontré plusieurs difficultés, notamment :
+
+  — Prise en main de Git/GitHub : l’adaptation aux commandes Git (commits, pull
+    avant modification, push après commit, résolution de conflits) a demandé un temps
+    d’apprentissage au début du projet.
+
+  — Travail simultané sur les mêmes fichiers : le fait de travailler en même temps a
+    parfois provoqué des conflits de fusion, en particulier sur les scripts SQL et certains
+    modules Python.
+
+  — Coordination de l’équipe : il a fallu synchroniser l’avancement entre la base de
+    données, l’application Python et la rédaction du rapport.
+
+  — Configuration technique : la mise en place de l’environnement Oracle et de la
+    connexion Python–Oracle a nécessité des ajustements.
+
+  Pour limiter ces problèmes, l’équipe a adopté une meilleure répartition des tâches, des
+commits plus fréquents et une synchronisation régulière avant les modifications.
+
+
+
+
+                                                        22
+8       Tests et résultats
+  Ce chapitre présente les scénarios de tests fonctionnels réalisés sur l’application console.
+Les captures d’écran ont été prises après exécution des tests, sur une base reconstruite
+depuis zéro avec 00_reset.sql, 01_schema.sql et 02_seed.sql.
+   Le jeu de données initial obtenu après rejeu contient 5 genres, 4 films, 7 lignes dans
+FILM_GENRE, 3 utilisateurs et 4 notes. Les scénarios T1 à T5 sont ensuite exécutés dans
+l’ordre indiqué, sans autre modification manuelle de la base.
+
+
+
+8.1 Scénarios de test
+
+  Table 8.1 – Scénarios de tests fonctionnels (base reconstruite puis scénario rejoué)
+
+ID       Scénario                             Résultat attendu                         Statut
+
+T1       Afficher tous les films (option 1)   Les 4 films du jeu initial s’affichent   OK          (voir
+                                              (ids 1 à 4) avec titre, année et         fig. 8.1)
+                                              genres.
+T2       Rechercher un film existant (op- La recherche « Inception » re- OK                        (voir
+         tion 2)                              tourne    exactement       Inception     fig. 8.2)
+                                              (2010).
+T3       Ajouter un film valide (option 3)    « The Matrix » (1999), genres Ac- OK                 (voir
+                                              tion et Science-fiction, est inséré      fig. 8.3)
+                                              (id 5) et confirmé.
+T4       Évaluer un film avec une note en- Le film Inception (id 1) reçoit la          OK          (voir
+         tière (option 4)                     note 3 de l’utilisateur 1 ; l’enregis- fig. 8.4)
+                                              trement est confirmé.
+T5       Afficher le classement (option 5)    Interstellar 5/5, Inception 4/5 (3       OK          (voir
+                                              notes) et Titanic 3/5 apparaissent       fig. 8.5)
+                                              dans cet ordre.
+
+
+
+Les saisies exactes du scénario sont les suivantes : T2 « Inception » ; T3 titre « The Matrix
+», année 1999, genres 1,2 ; T4 utilisateur 1, film 1, note 3, commentaire « Bon film ».
+Aucun film ni aucune note supplémentaire n’a été introduit en dehors de ces saisies.
+
+
+
+
+                                              23
+Movie Rating System                                         Chapitre 8. Tests et résultats
+
+
+
+
+8.2 Vérification des résultats
+
+  Les résultats ont été vérifiés par deux moyens complémentaires :
+
+  — Côté application : contrôle visuel des messages affichés par le menu console (ajout
+    confirmé, liste, classement, message d’évaluation enregistrée).
+
+  — Côté base de données : exécution des requêtes SQL dans SQL Developer (par
+    exemple SELECT * FROM film; ou SELECT * FROM note;) pour confirmer l’inser-
+    tion des données.
+
+
+
+8.3 Captures d’écran
+
+  Les figures ci-dessous montrent la console après exécution de chaque étape du scénario.
+
+
+
+
+   Figure 8.1 – Affichage de la liste des films (option 1, après exécution des tests)
+
+
+
+
+                                          24
+Movie Rating System                                        Chapitre 8. Tests et résultats
+
+
+
+
+        Figure 8.2 – Recherche d’un film (option 2, après exécution des tests)
+
+
+
+
+          Figure 8.3 – Ajout d’un film (option 3, après exécution des tests)
+
+
+
+
+                                         25
+Movie Rating System                                        Chapitre 8. Tests et résultats
+
+
+
+
+Figure 8.4 – Évaluation d’un film avec une note entière (option 4, après exécution des
+tests)
+
+
+
+
+Figure 8.5 – Classement des films les mieux notés (option 5, après exécution des tests)
+
+
+
+
+                                          26
+Movie Rating System                                              Chapitre 8. Tests et résultats
+
+
+
+
+8.4 Limites constatées
+
+  Les tests réalisés sont des tests manuels fonctionnels. Les limites connues :
+
+  — absence de tests automatisés (scripts unitaires) ;
+
+  — jeu de données initial limité (4 films, 3 utilisateurs, 4 notes) avant le scénario de test ;
+
+  — la gestion des doublons d’évaluation (même utilisateur / même film) n’est pas
+    contrainte par une règle UNIQUE dans le schéma actuel.
+
+
+
+
+                                              27
+9        Conclusion et perspectives
+
+9.1 Bilan
+
+   Ce mini-projet a permis de concevoir et de réaliser une application console Movie
+Rating System en Python connectée à une base de données Oracle. Le travail a couvert
+la modélisation (MCD/MLD), la création du schéma relationnel sous Oracle (tables,
+clés primaires/étrangères, contraintes), l’écriture de requêtes SQL (jointures, agrégations,
+recherche) et l’implémentation d’un menu Python utilisant des requêtes paramétrées.
+    La version complète du code source livre les fonctionnalités principales demandées :
+affichage des films, recherche par mot-clé, ajout d’un film avec genres, évaluation d’un film
+(note/commentaire) et classement des films par moyenne.
+
+
+
+9.2 Difficultés
+
+   Les difficultés rencontrées (prise en main d’Oracle, connexion Python–Oracle et travail
+collaboratif sur Git) sont détaillées dans la section 7.5 du chapitre consacré à l’organisation
+du travail.
+
+
+
+9.3 Améliorations possibles
+
+    Plusieurs évolutions peuvent être envisagées :
+
+  — Fonctionnalités : modification/suppression de films et d’évaluations, gestion des
+    comptes utilisateurs, filtrage par genre/année.
+
+  — Interface : interface graphique ou application web (en conservant la même base
+    Oracle).
+
+  — Qualité logicielle : ajout de tests automatisés, journalisation, gestion plus fine des
+    exceptions.
+
+  — Base de données : vues, procédures stockées, index supplémentaires selon le volume
+    de données.
+
+
+
+
+                                              28
+ A            Code source complet
+    Cette annexe regroupe l’intégralité des scripts SQL et des modules Python livrés.
+ Les fichiers sont reproduits tels qu’ils se trouvent dans le dépôt du projet ; seuls les
+ identifiants de connexion réels sont absents (config.py n’est pas versionné, voir l’annexe
+ sur l’installation).
+
+
+ A.1 Scripts SQL
+ 1 -- 00_reset.sql : remise a zero de la base de test
+ 2 -- A executer AVANT 01_schema.sql et 02_seed.sql.
+ 3 -- Les tables sont supprimees en ordre inverse des dependances.
+ 4 -- ATTENTION : cette commande efface toutes les donnees des tables du projet.
+ 5
+ 6 DROP TABLE note CASCADE CONSTRAINTS;
+ 7 DROP TABLE film_genre CASCADE CONSTRAINTS;
+ 8 DROP TABLE utilisateur CASCADE CONSTRAINTS;
+ 9 DROP TABLE genre CASCADE CONSTRAINTS;
+10 DROP TABLE film CASCADE CONSTRAINTS;
+11
+12 COMMIT;
+
+
+                   Extrait de code A.1 – Script de remise à zéro (00_reset.sql)
+
+ 1 -- 01_schema.sql : creation des tables (FILM, GENRE, FILM_GENRE, UTILISATEUR, NOTE)
+ 2 -- Responsable : membre A
+ 3 -- ============================================================
+ 4 -- 01_schema.sql : creation des tables (MCD -> MLD -> Oracle)
+ 5 -- A executer dans SQL Developer (bouton "Run Script" / F5)
+ 6 -- ============================================================
+ 7
+ 8 --   Table GENRE
+ 9 CREATE   TABLE genre (
+10       id_genre       NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+11       libelle_genre VARCHAR2(50) NOT NULL UNIQUE
+12 );
+13
+14 --   Table FILM
+15 CREATE   TABLE film (
+16       id_film         NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+17       titre          VARCHAR2(200) NOT NULL,
+18       annee_sortie   NUMBER(4) CHECK (annee_sortie BETWEEN 1888 AND 2100)
+19 );
+20
+21 --   Table d’association FILM_GENRE (vient de l’association APPARTIENT (0,N)-(0,N))
+22 CREATE   TABLE film_genre (
+23       id_film   NUMBER NOT NULL,
+24       id_genre NUMBER NOT NULL,
+25       CONSTRAINT pk_film_genre PRIMARY KEY (id_film, id_genre),
+26       CONSTRAINT fk_fg_film FOREIGN KEY (id_film) REFERENCES film(id_film) ON DELETE CASCADE,
+27       CONSTRAINT fk_fg_genre FOREIGN KEY (id_genre) REFERENCES genre(id_genre)
+28 );
+29
+30 --   Table UTILISATEUR
+31 CREATE   TABLE utilisateur (
+32       id_utilisateur   NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+33       nom_utilisateur VARCHAR2(100) NOT NULL,
+34       email            VARCHAR2(150) NOT NULL UNIQUE
+35 );
+36
+
+
+
+
+                                                       29
+ Movie Rating System                                                     Annexe A. Code source complet
+
+
+
+37 --   Table NOTE (cardinalites (1,1) : la cle etrangere est dans NOTE)
+38 CREATE   TABLE note (
+39       id_note           NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+40       valeur_note       NUMBER(1) NOT NULL CHECK (valeur_note BETWEEN 1 AND 5),
+41       commentaire       VARCHAR2(500),
+42       date_publication DATE DEFAULT SYSDATE NOT NULL,
+43       id_film           NUMBER NOT NULL,
+44       id_utilisateur    NUMBER NOT NULL,
+45       CONSTRAINT fk_note_film FOREIGN KEY (id_film)
+46           REFERENCES film(id_film) ON DELETE CASCADE,
+47       CONSTRAINT fk_note_user FOREIGN KEY (id_utilisateur)
+48           REFERENCES utilisateur(id_utilisateur)
+49 );
+50
+51 -- ============================================================
+52 -- Migration (uniquement si la base existante utilise encore NUMBER(2,1)) :
+53 -- ALTER TABLE note MODIFY (valeur_note NUMBER(1));
+54 -- La note est desormais un entier compris entre 1 et 5.
+55 -- ============================================================
+
+
+                    Extrait de code A.2 – Création du schéma (01_schema.sql)
+ 1 -- 02_seed.sql : jeu de donnees de test
+ 2 -- Responsable : membre A
+ 3 -- ============================================================
+ 4 -- 02_seed.sql : jeu de donnees de test
+ 5 -- ============================================================
+ 6
+ 7 INSERT INTO genre (libelle_genre) VALUES (’Action’);
+ 8 INSERT INTO genre (libelle_genre) VALUES (’Science-fiction’);
+ 9 INSERT INTO genre (libelle_genre) VALUES (’Drame’);
+10 INSERT INTO genre (libelle_genre) VALUES (’Romance’);
+11 INSERT INTO genre (libelle_genre) VALUES (’Animation’);
+12
+13 INSERT INTO film (titre, annee_sortie) VALUES (’Inception’, 2010);
+14 INSERT INTO film (titre, annee_sortie) VALUES (’Titanic’, 1997);
+15 INSERT INTO film (titre, annee_sortie) VALUES (’Interstellar’, 2014);
+16 INSERT INTO film (titre, annee_sortie) VALUES (’Princess Mononoke’, 1997);
+17
+18 -- Liaison film <-> genre (on retrouve les ids a partir des noms)
+19 INSERT INTO film_genre (id_film, id_genre)
+20     SELECT f.id_film, g.id_genre FROM film f, genre g
+21     WHERE f.titre = ’Inception’ AND g.libelle_genre IN (’Action’, ’Science-fiction’);
+22 INSERT INTO film_genre (id_film, id_genre)
+23     SELECT f.id_film, g.id_genre FROM film f, genre g
+24     WHERE f.titre = ’Titanic’ AND g.libelle_genre IN (’Drame’, ’Romance’);
+25 INSERT INTO film_genre (id_film, id_genre)
+26     SELECT f.id_film, g.id_genre FROM film f, genre g
+27     WHERE f.titre = ’Interstellar’ AND g.libelle_genre IN (’Science-fiction’, ’Drame’);
+28 INSERT INTO film_genre (id_film, id_genre)
+29     SELECT f.id_film, g.id_genre FROM film f, genre g
+30     WHERE f.titre = ’Princess Mononoke’ AND g.libelle_genre = ’Animation’;
+31
+32 INSERT INTO utilisateur (nom_utilisateur, email) VALUES (’Alice’, ’alice@mail.com’);
+33 INSERT INTO utilisateur (nom_utilisateur, email) VALUES (’Bob’, ’bob@mail.com’);
+34 INSERT INTO utilisateur (nom_utilisateur, email) VALUES (’Mohamed’, ’mohamed@mail.com’);
+35
+36 INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+37     SELECT 5, ’Excellent film !’, f.id_film, u.id_utilisateur
+38     FROM film f, utilisateur u WHERE f.titre = ’Inception’ AND u.nom_utilisateur = ’Alice’;
+39 INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+40     SELECT 4, ’Tres bien’, f.id_film, u.id_utilisateur
+41     FROM film f, utilisateur u WHERE f.titre = ’Inception’ AND u.nom_utilisateur = ’Bob’;
+42 INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+43     SELECT 3, ’Un classique’, f.id_film, u.id_utilisateur
+44     FROM film f, utilisateur u WHERE f.titre = ’Titanic’ AND u.nom_utilisateur = ’Alice’;
+45 INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+46     SELECT 5, ’Magnifique’, f.id_film, u.id_utilisateur
+47     FROM film f, utilisateur u WHERE f.titre = ’Interstellar’ AND u.nom_utilisateur = ’Mohamed’;
+48
+49 COMMIT;
+
+
+                    Extrait de code A.3 – Jeu de données de test (02_seed.sql)
+
+                                                       30
+ Movie Rating System                                                   Annexe A. Code source complet
+
+
+
+
+ 1 -- 03_queries.sql : requetes principales (affichage, recherche, moyenne, classement)
+ 2 -- Responsable : membre A
+ 3 -- ============================================================
+ 4 -- 03_queries.sql : requêtes principales du projet
+ 5 -- À exécuter UNE PAR UNE dans SQL Developer
+ 6 -- (sélectionner la requête, puis Ctrl+Entrée)
+ 7 -- ============================================================
+ 8
+ 9 -- Q1. Afficher tous les films avec leurs genres (jointures + LISTAGG)
+10 SELECT f.id_film, f.titre, f.annee_sortie,
+11        NVL(LISTAGG(g.libelle_genre, ’, ’)
+12             WITHIN GROUP (ORDER BY g.libelle_genre), ’-’) AS genres
+13 FROM film f
+14 LEFT JOIN film_genre fg ON f.id_film = fg.id_film
+15 LEFT JOIN genre g ON fg.id_genre = g.id_genre
+16 GROUP BY f.id_film, f.titre, f.annee_sortie
+17 ORDER BY f.id_film;
+18
+19 -- Q2. Rechercher un film par mot-clé (insensible à la casse)
+20 -- Même requête que Q1 avec un filtre ; en Python, le mot-clé est transmis
+21 -- au paramètre nommé :mot (voir films.py, REQUETE_FILMS).
+22 SELECT f.id_film, f.titre, f.annee_sortie,
+23        NVL(LISTAGG(g.libelle_genre, ’, ’)
+24             WITHIN GROUP (ORDER BY g.libelle_genre), ’-’) AS genres
+25 FROM film f
+26 LEFT JOIN film_genre fg ON fg.id_film = fg.id_film
+27 LEFT JOIN genre g ON g.id_genre = fg.id_genre
+28 WHERE UPPER(f.titre) LIKE UPPER(’%inc%’)
+29 GROUP BY f.id_film, f.titre, f.annee_sortie
+30 ORDER BY f.id_film;
+31
+32 -- Q3. Liste des utilisateurs (pour l’option « Évaluer un film »)
+33 SELECT id_utilisateur, nom_utilisateur
+34 FROM utilisateur
+35 ORDER BY id_utilisateur;
+36
+37 -- Q4. Liste des genres (pour l’option « Ajouter un film »)
+38 SELECT id_genre, libelle_genre
+39 FROM genre
+40 ORDER BY id_genre;
+41
+42 -- Q5. Toutes les évaluations d’un film (jointure de 3 tables)
+43 SELECT f.titre, u.nom_utilisateur, n.valeur_note, n.commentaire, n.date_publication
+44 FROM note n
+45 JOIN film f ON n.id_film = f.id_film
+46 JOIN utilisateur u ON n.id_utilisateur = u.id_utilisateur
+47 WHERE f.titre = ’Inception’
+48 ORDER BY n.date_publication;
+49
+50 -- Q6. Classement des films par note moyenne (AVG + GROUP BY)
+51 SELECT f.titre,
+52        ROUND(AVG(n.valeur_note), 2) AS moyenne,
+53        COUNT(n.id_note) AS nb_notes
+54 FROM film f
+55 JOIN note n ON f.id_film = n.id_film
+56 GROUP BY f.id_film, f.titre
+57 ORDER BY moyenne DESC, nb_notes DESC;
+58
+59 -- Q7. Classement incluant les films sans note (LEFT JOIN)
+60 SELECT f.titre,
+61        ROUND(AVG(n.valeur_note), 2) AS moyenne,
+62        COUNT(n.id_note) AS nb_notes
+63 FROM film f
+64 LEFT JOIN note n ON f.id_film = n.id_film
+65 GROUP BY f.id_film, f.titre
+66 ORDER BY moyenne DESC NULLS LAST, f.titre;
+67
+68 -- Q8. Films dont la moyenne est d’au moins 4 (HAVING)
+69 SELECT f.titre, ROUND(AVG(n.valeur_note), 2) AS moyenne
+70 FROM film f
+71 JOIN note n ON f.id_film = n.id_film
+72 GROUP BY f.id_film, f.titre
+73 HAVING AVG(n.valeur_note) >= 4
+
+
+
+
+                                                     31
+ Movie Rating System                                                     Annexe A. Code source complet
+
+
+
+74 ORDER   BY moyenne DESC;
+75
+76 -- Q9. Nombre de films par genre
+77 SELECT g.libelle_genre, COUNT(fg.id_film) AS nb_films
+78 FROM genre g
+79 LEFT JOIN film_genre fg ON g.id_genre = fg.id_genre
+80 GROUP BY g.id_genre, g.libelle_genre
+81 ORDER BY nb_films DESC, g.libelle_genre;
+82
+83 -- Q10. Nombre d’évaluations et note moyenne donnée par chaque utilisateur
+84 SELECT u.nom_utilisateur,
+85        COUNT(n.id_note) AS nb_evaluations,
+86        ROUND(AVG(n.valeur_note), 2) AS moyenne_donnee
+87 FROM utilisateur u
+88 LEFT JOIN note n ON u.id_utilisateur = n.id_utilisateur
+89 GROUP BY u.id_utilisateur, u.nom_utilisateur
+90 ORDER BY nb_evaluations DESC, u.nom_utilisateur;
+
+
+                Extrait de code A.4 – Requêtes SQL Q1 à Q10 (03_queries.sql)
+
+
+
+ A.2 Modules Python
+ 1 # Modele de configuration (sans vrai mot de passe).
+ 2 # 1. Copiez ce fichier en "config.py" (dans le meme dossier)
+ 3 # 2. Remplissez vos vrais identifiants Oracle
+ 4 # config.py est dans le .gitignore : il ne part JAMAIS sur GitHub.
+ 5
+ 6 USER = "votre_utilisateur"
+ 7 PASSWORD = "votre_mot_de_passe"
+ 8 DSN = "localhost:1521/FREEPDB1"     # adresse de la base Oracle Database Free
+
+              Extrait de code A.5 – Modèle de configuration (config.example.py)
+
+ 1 """
+ 2 db.py   : la CONNEXION à Oracle.
+ 3 Seul   rôle : ouvrir la liaison entre Python et Oracle.
+ 4 """
+ 5 import   oracledb
+ 6
+ 7 try:
+ 8       import config   # votre fichier config.py (USER, PASSWORD, DSN)
+ 9 except   ImportError:
+10       raise SystemExit(
+11           "config.py introuvable : copiez config.example.py en config.py "
+12           "et remplissez vos identifiants Oracle."
+13       )
+14
+15
+16 def   get_connection():
+17       """Ouvre et retourne la connexion Oracle (à fermer avec conn.close())."""
+18       return oracledb.connect(
+19           user=config.USER,
+20           password=config.PASSWORD,
+21           dsn=config.DSN,
+22       )
+23
+24
+25 #   Test rapide : python src/db.py
+26 if   __name__ == "__main__":
+27       conn = get_connection()
+28       with conn.cursor() as cur:
+29           cur.execute("SELECT ’Bonjour depuis Oracle’ FROM dual")
+30           print(cur.fetchone())
+31       conn.close()
+
+                              Extrait de code A.6 – Connexion Oracle (db.py)
+
+
+
+                                                       32
+ Movie Rating System                                                      Annexe A. Code source complet
+
+
+
+
+ 1 """utils.py   : verification des saisies de l’utilisateur. Responsable : Daoud.
+ 2
+ 3 Chaque fonction REDEMANDE tant que la saisie n’est pas valide :
+ 4 le programme ne plante jamais sur une erreur de saisie.
+ 5 """
+ 6
+ 7
+ 8 def   saisir_texte(message, obligatoire=True, max_len=None):
+ 9       """Demande un texte. Redemande tant qu’il est vide (si obligatoire) ou trop long."""
+10       while True:
+11           valeur = input(message).strip()
+12           if obligatoire and not valeur:
+13               print("Erreur : ce champ ne peut pas etre vide.")
+14               continue
+15           if max_len and len(valeur) > max_len:
+16               print(f"Erreur : {max_len} caracteres maximum.")
+17               continue
+18           return valeur
+19
+20
+21 def   saisir_entier(message, minimum=None, maximum=None):
+22       """Demande un nombre entier (optionnellement entre minimum et maximum)."""
+23       while True:
+24           valeur = input(message).strip()
+25           if not valeur.isdigit():
+26               print("Veuillez entrer un nombre valide.")
+27               continue
+28           n = int(valeur)
+29           if minimum is not None and n < minimum:
+30               print(f"La valeur doit etre superieure ou egale a {minimum}.")
+31           elif maximum is not None and n > maximum:
+32               print(f"La valeur doit etre inferieure ou egale a {maximum}.")
+33           else:
+34               return n
+35
+36
+37 def   saisir_liste_ids(message, ids_valides):
+38       """Demande plusieurs identifiants separes par des virgules (ex : 1,3).
+39       Chaque identifiant doit appartenir a ids_valides. Retourne une liste triee."""
+40       while True:
+41            saisie = input(message).strip()
+42            morceaux = [m.strip() for m in saisie.split(",") if m.strip()]
+43            if morceaux and all(m.isdigit() and int(m) in ids_valides for m in morceaux):
+44                return sorted({int(m) for m in morceaux})
+45            print("Identifiants invalides. Tapez des numeros de la liste, separes par des virgules (ex : 1,2)
+          .")
+46
+47
+48 def   pause():
+49       """Attend que l’utilisateur appuie sur Entree."""
+50       input("\nAppuyez sur Entree pour continuer...")
+
+                       Extrait de code A.7 – Validation des saisies (utils.py)
+
+ 1 """films.py   : afficher tous les films et rechercher un film."""
+ 2 import   oracledb
+ 3
+ 4 from   db import get_connection
+ 5
+ 6 REQUETE_FILMS   = """
+ 7       SELECT f.id_film,
+ 8              f.titre,
+ 9              f.annee_sortie,
+10              NVL(LISTAGG(g.libelle_genre, ’, ’)
+11                   WITHIN GROUP (ORDER BY g.libelle_genre), ’-’) AS genres
+12       FROM film f
+13       LEFT JOIN film_genre fg ON fg.id_film = f.id_film
+14       LEFT JOIN genre g ON g.id_genre = fg.id_genre
+15       {filtre}
+16       GROUP BY f.id_film, f.titre, f.annee_sortie
+17       ORDER BY f.id_film
+18 """
+
+
+
+
+                                                        33
+ Movie Rating System                                                        Annexe A. Code source complet
+
+
+
+19
+20
+21 def   afficher_tableau(lignes):
+22       """Affiche une liste de films : id, titre, annee, genres."""
+23       print(f"{’ID’:<5}{’TITRE’:<40}{’ANNEE’:<8}GENRES")
+24       print("-" * 75)
+25       for id_film, titre, annee, genres in lignes:
+26           annee = annee if annee is not None else "-"
+27           print(f"{id_film:<5}{titre:<40}{annee!s:<8}{genres}")
+28
+29
+30 def   afficher_films():
+31       """Affiche tous les films enregistres dans la base."""
+32       conn = None
+33       try:
+34           conn = get_connection()
+35           with conn.cursor() as cur:
+36               cur.execute(REQUETE_FILMS.format(filtre=""))
+37               lignes = cur.fetchall()
+38           print("\n================================")
+39           print(" LISTE DES FILMS")
+40           print("================================")
+41           if not lignes:
+42               print("Aucun film enregistre.")
+43           else:
+44               afficher_tableau(lignes)
+45       except oracledb.Error as e:
+46           print(f"Erreur Oracle : {e}")
+47       finally:
+48           if conn is not None:
+49               conn.close()
+50
+51
+52 def   rechercher_film():
+53       """Recherche un film par titre ou mot-cle (requete parametree)."""
+54       mot = input("Titre ou mot-cle a rechercher : ").strip()
+55       if not mot:
+56           print("Veuillez saisir un mot-cle.")
+57           return
+58
+59       conn = None
+60       try:
+61           conn = get_connection()
+62           with conn.cursor() as cur:
+63               cur.execute(
+64                   REQUETE_FILMS.format(filtre="WHERE UPPER(f.titre) LIKE UPPER(:mot)"),
+65                   mot=f"%{mot}%",
+66               )
+67               lignes = cur.fetchall()
+68           print("\n================================")
+69           print(f" RESULTATS POUR : {mot}")
+70           print("================================")
+71           if not lignes:
+72               print("Aucun film trouve.")
+73           else:
+74               afficher_tableau(lignes)
+75       except oracledb.Error as e:
+76           print(f"Erreur Oracle : {e}")
+77       finally:
+78           if conn is not None:
+79               conn.close()
+80
+81
+82 #   Test rapide : python src/films.py
+83 if   __name__ == "__main__":
+84       afficher_films()
+85       rechercher_film()
+
+                 Extrait de code A.8 – Affichage et recherche des films (films.py)
+
+ 1 """ajout_film.py   : ajout d’un film dans Oracle. Responsable : Daoud.
+ 2
+ 3 Depend   de : db.py (connexion Oracle) et utils.py (saisies).
+
+
+                                                       34
+ Movie Rating System                                                        Annexe A. Code source complet
+
+
+
+ 4 Ne   depend PAS de films.py ni de ratings.py.
+ 5 """
+ 6 import   oracledb
+ 7
+ 8 from   db import get_connection
+ 9 from   utils import saisir_entier, saisir_texte, saisir_liste_ids
+10
+11
+12 #   ---------- Requetes SQL (retournent des donnees, aucun print) ----------
+13
+14 def   get_all_genres(conn):
+15       """Retourne [(id_genre, libelle_genre), ...]"""
+16       with conn.cursor() as cur:
+17           cur.execute("SELECT id_genre, libelle_genre FROM genre ORDER BY id_genre")
+18           return cur.fetchall()
+19
+20
+21 def   add_film(conn, titre, annee, genre_ids):
+22       """Insere le film et ses genres. Retourne l’id du nouveau film."""
+23       with conn.cursor() as cur:
+24           new_id = cur.var(int)
+25           cur.execute(
+26               """INSERT INTO film (titre, annee_sortie)
+27                  VALUES (:titre, :annee)
+28                  RETURNING id_film INTO :new_id""",
+29               {"titre": titre, "annee": annee, "new_id": new_id},
+30           )
+31           film_id = new_id.getvalue()[0]
+32
+33           for id_genre in genre_ids:
+34               cur.execute(
+35                   "INSERT INTO film_genre (id_film, id_genre) VALUES (:f, :g)",
+36                   {"f": film_id, "g": id_genre},
+37               )
+38       conn.commit()   # un seul commit : tout est enregistre, ou rien
+39       return film_id
+40
+41
+42 #   ---------- Option 3 du menu ----------
+43
+44 def   ajouter_film():
+45       """Appelee par main.py : saisie, puis enregistrement dans Oracle."""
+46       try:
+47           conn = get_connection()
+48       except oracledb.Error as e:
+49           print("Impossible de se connecter a Oracle :", e)
+50           return
+51
+52       try:
+53           genres = get_all_genres(conn)
+54           if not genres:
+55               print("Aucun genre en base : executez d’abord 02_seed.sql.")
+56               return
+57
+58           titre = saisir_texte("Titre du film : ")
+59           annee = saisir_entier("Annee de sortie (1888-2100) : ", 1888, 2100)
+60
+61           print("Genres disponibles :")
+62           for id_g, libelle in genres:
+63               print(f" {id_g}. {libelle}")
+64           choix = saisir_liste_ids("Choisir les genres (ex : 1,2) : ",
+65                                    {id_g for id_g, _ in genres})
+66
+67           film_id = add_film(conn, titre, annee, choix)
+68           print(f"Film ajoute avec succes (id {film_id}).")
+69       except oracledb.Error as e:
+70           conn.rollback()
+71           print("Erreur base de donnees :", e)
+72       finally:
+73           conn.close()
+74           #go
+
+                       Extrait de code A.9 – Ajout d’un film (ajout_film.py)
+
+
+                                                       35
+ Movie Rating System                                                     Annexe A. Code source complet
+
+
+
+
+ 1 """ratings.py   : evaluation des films et classement. Responsable : membre B."""
+ 2 import   oracledb
+ 3
+ 4 from   db import get_connection
+ 5 from   utils import saisir_entier
+ 6
+ 7
+ 8 def   _afficher_liste(titre_section, lignes, formater):
+ 9       print(f"\n================================")
+10       print(f" {titre_section}")
+11       print("================================")
+12       if not lignes:
+13           print("Aucune donnee disponible.")
+14           return False
+15       for ligne in lignes:
+16           print(formater(ligne))
+17       return True
+18
+19
+20 def   evaluer_film():
+21       """Permet a un utilisateur d’evaluer un film (option 4)."""
+22       conn = None
+23       try:
+24           conn = get_connection()
+25           with conn.cursor() as cur:
+26               cur.execute("SELECT id_utilisateur, nom_utilisateur FROM utilisateur ORDER BY id_utilisateur
+          ")
+27               utilisateurs = cur.fetchall()
+28               cur.execute("SELECT id_film, titre, annee_sortie FROM film ORDER BY id_film")
+29               films = cur.fetchall()
+30
+31           if not _afficher_liste(
+32               "UTILISATEURS",
+33               utilisateurs,
+34               lambda u: f" {u[0]}. {u[1]}",
+35           ):
+36               return
+37           ids_users = {u[0] for u in utilisateurs}
+38           while True:
+39               id_user = saisir_entier("Votre identifiant utilisateur : ", 1)
+40               if id_user in ids_users:
+41                   break
+42               print("Identifiant utilisateur inconnu.")
+43
+44           if not _afficher_liste(
+45               "FILMS",
+46               films,
+47               lambda f: f" {f[0]}. {f[1]} ({f[2] if f[2] is not None else ’-’})",
+48           ):
+49               return
+50           ids_films = {f[0] for f in films}
+51           while True:
+52               id_film = saisir_entier("Identifiant du film a evaluer : ", 1)
+53               if id_film in ids_films:
+54                   break
+55               print("Identifiant film inconnu.")
+56
+57           note = saisir_entier("Note (1 a 5) : ", 1, 5)
+58           commentaire = input("Commentaire (facultatif) : ").strip() or None
+59
+60           with conn.cursor() as cur:
+61               cur.execute(
+62                   """
+63                   INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+64                   VALUES (:note, :commentaire, :id_film, :id_utilisateur)
+65                   """,
+66                   {
+67                       "note": note,
+68                       "commentaire": commentaire,
+69                       "id_film": id_film,
+70                       "id_utilisateur": id_user,
+71                   },
+72               )
+
+
+                                                       36
+  Movie Rating System                                                     Annexe A. Code source complet
+
+
+
+ 73           conn.commit()
+ 74           print("Evaluation enregistree avec succes.")
+ 75       except oracledb.Error as e:
+ 76           if conn is not None:
+ 77               conn.rollback()
+ 78           print(f"Erreur Oracle : {e}")
+ 79       finally:
+ 80           if conn is not None:
+ 81               conn.close()
+ 82
+ 83
+ 84 def   afficher_meilleurs_films():
+ 85       """Affiche le classement des films par moyenne des notes (option 5)."""
+ 86       conn = None
+ 87       try:
+ 88           conn = get_connection()
+ 89           with conn.cursor() as cur:
+ 90               cur.execute(
+ 91                   """
+ 92                   SELECT f.titre,
+ 93                          ROUND(AVG(n.valeur_note), 2) AS moyenne,
+ 94                          COUNT(n.id_note) AS nb_notes
+ 95                   FROM film f
+ 96                   JOIN note n ON f.id_film = n.id_film
+ 97                   GROUP BY f.id_film, f.titre
+ 98                   ORDER BY moyenne DESC, nb_notes DESC, f.titre
+ 99                   """
+100               )
+101               lignes = cur.fetchall()
+102
+103           print("\n================================")
+104           print(" FILMS LES MIEUX NOTES")
+105           print("================================")
+106           if not lignes:
+107               print("Aucune note enregistree.")
+108               return
+109           for rang, (titre, moyenne, nb_notes) in enumerate(lignes, start=1):
+110               print(f"{rang}. {titre} - moyenne {moyenne}/5 ({nb_notes} note(s))")
+111       except oracledb.Error as e:
+112           print(f"Erreur Oracle : {e}")
+113       finally:
+114           if conn is not None:
+115               conn.close()
+116
+117
+118 #   Test rapide : python src/ratings.py
+119 if   __name__ == "__main__":
+120       afficher_meilleurs_films()
+
+               Extrait de code A.10 – Utilisateurs, notes et classement (ratings.py)
+
+  1 """main.py   : menu principal en console. Responsable : Daoud.
+  2
+  3 Lancer : python src/main.py
+  4 Chaque option du menu appelle une fonction d’un autre fichier.
+  5 Si ce fichier n’existe pas encore, l’option affiche "pas encore disponible".
+  6 """
+  7 import importlib
+  8
+  9 from   utils import saisir_entier, pause
+ 10
+ 11
+ 12 def   importer(module, noms):
+ 13       """Importe des fonctions d’un module. Si ca echoue, affiche la raison.
+ 14       (Cette fonction doit etre definie AVANT les lignes qui l’utilisent.)"""
+ 15       try:
+ 16           mod = importlib.import_module(module)
+ 17           return [getattr(mod, nom) for nom in noms]
+ 18       except (ImportError, AttributeError) as e:
+ 19           print(f"[Info] Module ’{module}’ indisponible : {e}")
+ 20           return [None] * len(noms)
+ 21
+ 22
+
+
+
+
+                                                        37
+ Movie Rating System                                                       Annexe A. Code source complet
+
+
+
+23 #   Le nom entre guillemets = le nom du fichier .py, sans l’extension
+24 afficher_films,   rechercher_film = importer(
+25       "films", ["afficher_films", "rechercher_film"]
+26 )
+27 (ajouter_film,)   = importer("ajout_film", ["ajouter_film"])
+28 evaluer_film,   afficher_meilleurs_films = importer(
+29       "ratings", ["evaluer_film", "afficher_meilleurs_films"]
+30 )
+31
+32
+33 def   afficher_menu():
+34       print("\n================================")
+35       print(" MOVIE RATING SYSTEM")
+36       print("================================")
+37       print("1. Afficher tous les films")
+38       print("2. Rechercher un film")
+39       print("3. Ajouter un nouveau film")
+40       print("4. Evaluer un film")
+41       print("5. Afficher les films les mieux notes")
+42       print("0. Quitter")
+43       print("================================")
+44
+45
+46 def   lancer(fonction, nom):
+47       """Execute une fonctionnalite si elle est disponible."""
+48       if fonction is None:
+49           print(f"La fonctionnalite ’{nom}’ n’est pas encore disponible.")
+50       else:
+51           fonction()
+52       pause()
+53
+54
+55 def   main():
+56       actions = {
+57           1: (afficher_films, "Afficher tous les films"),
+58           2: (rechercher_film, "Rechercher un film"),
+59           3: (ajouter_film, "Ajouter un film"),
+60           4: (evaluer_film, "Evaluer un film"),
+61           5: (afficher_meilleurs_films, "Meilleurs films"),
+62       }
+63       while True:
+64           afficher_menu()
+65           choix = saisir_entier("Votre choix : ", 0, 5)
+66           if choix == 0:
+67               print("Au revoir !")
+68               break
+69           fonction, nom = actions[choix]
+70           try:
+71               lancer(fonction, nom)
+72           except KeyboardInterrupt:
+73               print("\nOperation annulee.")
+74
+75
+76 if __name__ == "__main__":
+77     main()
+78 #go
+
+
+                          Extrait de code A.11 – Menu principal (main.py)
+
+
+
+
+                                                          38
+B         Guide d’installation et d’exécution
+
+B.1 Prérequis
+
+    — Python 3.8.10 (ou version compatible).
+
+    — Oracle AI Database 26ai Free, service FREEPDB1 accessible.
+
+    — Dépendance Python : oracledb 3.0.0 (voir requirements.txt).
+
+
+
+B.2 Installation
+1    pip install -r requirements.txt
+
+                Extrait de code B.1 – Installation des dépendances Python
+
+
+
+B.3 Préparation de la base Oracle
+
+    Exécuter les scripts SQL dans SQL Developer (ou SQL*Plus), dans l’ordre suivant :
+
+    1. sql/00_reset.sql (optionnel) : remise à zéro des tables du projet.
+
+    2. sql/01_schema.sql : création des tables et contraintes.
+
+    3. sql/02_seed.sql : insertion du jeu de données de test.
+
+
+
+B.4 Configuration de la connexion
+
+    Copier le modèle de configuration puis renseigner les identifiants Oracle :
+1    copy src\config.example.py src\config.py
+2    # puis éditer src/config.py : USER, PASSWORD, DSN
+3    # DSN = "localhost:1521/FREEPDB1"
+
+                   Extrait de code B.2 – Configuration de la connexion
+
+
+
+B.5 Lancement de l’application
+
+                                             39
+Movie Rating System                       Annexe B. Guide d’installation et d’exécution
+
+
+
+
+ 1   python src/main.py
+
+                  Extrait de code B.3 – Lancement du menu console
+
+Le dépôt du projet est disponible à l’adresse :
+https://github.com/mohamedelghazouani/movie-rating-system
+
+
+
+
+                                        40
+C        Jeu de données de test
+   Le script 02_seed.sql insère un jeu de données minimal permettant de tester les
+requêtes et l’application.
+
+                      Table C.1 – Jeu de données initial (extrait)
+
+Table            Données insérées
+
+GENRE            Action, Science-fiction, Drame, Romance, Animation (5 lignes).
+FILM             Inception (2010), Titanic (1997), Interstellar (2014), Princess Mononoke (1997)
+                (4 lignes).
+FILM_GENRE       Inception → Action/Science-fiction ; Titanic → Drame/Romance ; Interstellar
+                 → Science-fiction/Drame ; Princess Mononoke → Animation (7 liaisons au
+                 total : 2 + 2 + 2 + 1, issues de 4 instructions INSERT...SELECT).
+UTILISATEUR      Alice (alice@mail.com), Bob (bob@mail.com), Mohamed (mohamed@mail.com)
+                (3 lignes).
+NOTE             4 notes (Inception : 5 par Alice, 4 par Bob ; Titanic : 3 par Alice ; Interstellar :
+                 5 par Mohamed), commentaires inclus.
+
+
+
+   Ce jeu de données permet de valider : l’affichage des films avec genres (LISTAGG), la
+recherche par mot-clé, l’insertion d’une évaluation et le calcul des moyennes/classement.
+
+
+
+
+                                               41
+D         Captures des cas d’erreur
+    Cette annexe complète les scénarios fonctionnels du chapitre 8 par des cas d’erreur
+observés pendant les tests. Les messages sont ceux affichés par l’application console ; ils
+illustrent la validation des saisies et la gestion des erreurs Oracle.
+ 1   Note (1 a 5) : 9
+ 2   La note doit etre comprise entre 1 et 5.
+ 3   Note (1 a 5) : 3
+
+             Extrait de code D.1 – Saisie d’une note hors de l’intervalle 1–5
+
+ 1   Identifiant du film a evaluer : 99
+ 2   Identifiant film inconnu.
+ 3   Identifiant du film a evaluer : 1
+
+                   Extrait de code D.2 – Identifiant de film inexistant
+
+ 1   Erreur : config.py introuvable : copiez config.example.py en config.py
+ 2   et remplissez vos identifiants Oracle.
+
+                  Extrait de code D.3 – Configuration Oracle absente
+
+ 1   Erreur Oracle : ORA-xxxxx : message renvoye par la base.
+
+            Extrait de code D.4 – Erreur Oracle interceptée dans un module
+
+
+
+
+                                            42
+Bibliographie / Webographie
+— Oracle Corporation. Oracle Database SQL Language Reference. Documentation en
+  ligne. https://docs.oracle.com/en/database/
+
+— Oracle Corporation. python-oracledb Documentation. https://python-oracledb.
+  readthedocs.io/
+
+— Python Software Foundation. Python Documentation. https://docs.python.org/
+  3/
+
+— Documentation LaTeX / Overleaf. Learn LaTeX. https://www.overleaf.com/
+  learn
+
+— Supports de cours du module IBDA (ENIAD Berkane), 2026/2027.
+
+
+
+
+                                    43
+

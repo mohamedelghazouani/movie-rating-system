@@ -3,70 +3,99 @@
 % ============================================================
 \chapter{Tests et résultats}
 
-Ce chapitre présente les scénarios de tests fonctionnels réalisés sur l'application console. Les captures d'écran proviennent d'exécutions réelles de l'application (options du menu).
+Ce chapitre présente les scénarios de tests fonctionnels réalisés sur l'application console. Les captures d'écran ont été prises \textbf{après exécution des tests}, sur une base reconstruite depuis zéro avec \texttt{00\_reset.sql}, \texttt{01\_schema.sql} et \texttt{02\_seed.sql}.
+
+Le jeu de données initial obtenu après rejeu contient 5 genres, 4 films, 7 lignes dans \texttt{FILM\_GENRE}, 3 utilisateurs et 4 notes. Les scénarios T1 à T5 sont ensuite exécutés dans l'ordre indiqué ; ils portent le jeu à 5 films et 5 notes. Les cas négatifs T6 à T13 sont rejoués séparément, sans autre modification de la base.
 
 \section{Scénarios de test}
 
 \begin{table}[H]
     \centering
-    \caption{Scénarios de tests fonctionnels}
+    \caption{Scénarios de tests positifs et négatifs (base reconstruite puis scénario rejoué)}
     \label{tab:tests}
-    \small
-    \begin{tabularx}{\textwidth}{@{}p{1.2cm}X X p{2.2cm}@{}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{@{}p{0.8cm}p{2.5cm}p{2.1cm}X X p{1.3cm}@{}}
         \toprule
-        \textbf{ID} & \textbf{Scénario} & \textbf{Résultat attendu} & \textbf{Statut} \\
+        \textbf{ID} & \textbf{Scénario} & \textbf{Entrées} & \textbf{Résultat attendu} & \textbf{Résultat obtenu} & \textbf{Statut} \\
         \midrule
-        T1 & Afficher tous les films (option 1) & La liste des films s'affiche avec titre, année et genres. & OK (voir fig.~\ref{fig:capture-liste}) \\
-        T2 & Rechercher un film existant (option 2) & Le film recherché apparaît dans les résultats. & OK (voir fig.~\ref{fig:capture-recherche}) \\
-        T3 & Ajouter un film valide (option 3) & Le film est inséré et confirmé. & OK (voir fig.~\ref{fig:capture-ajout}) \\
-        T4 & Évaluer un film avec une note entière (option 4) & L'évaluation est enregistrée (ex. note 3). & OK (voir fig.~\ref{fig:capture-evaluation}) \\
-        T5 & Afficher le classement (option 5) & Les films sont classés par moyenne décroissante. & OK (voir fig.~\ref{fig:capture-classement}) \\
+        T1 & Afficher tous les films (option 1) & \texttt{1} & 4 films du jeu initial (ids 1 à 4), avec titre, année et genres. & 4 films affichés, ids 1 à 4, avec titre, année et genres. & OK (fig.~\ref{fig:capture-liste}) \\
+        T2 & Rechercher un film (option 2) & \texttt{2}, \texttt{Inception} & Exactement Inception (2010). & \texttt{1. Inception (2010)}, aucun autre résultat. & OK (fig.~\ref{fig:capture-recherche}) \\
+        T3 & Ajouter un film (option 3) & \texttt{3}, \texttt{The Matrix}, \texttt{1999}, \texttt{1,2} & Film id 5 créé avec les genres Action et Science-fiction, puis confirmation. & \texttt{Film ajoute avec succes (id 5).} & OK (fig.~\ref{fig:capture-ajout}) \\
+        T4 & Évaluer un film (option 4) & \texttt{4}, \texttt{1}, \texttt{1}, \texttt{3}, \texttt{Bon film} & Note 3 enregistrée pour Inception par l'utilisateur 1. & \texttt{Evaluation enregistree avec succes.} et ligne visible dans \texttt{note}. & OK (fig.~\ref{fig:capture-evaluation}) \\
+        T5 & Classement (option 5) & \texttt{5} & Interstellar, Inception puis Titanic. & \texttt{5/5 (1 note)}, \texttt{4/5 (3 notes)}, \texttt{3/5 (1 note)}. & OK (fig.~\ref{fig:capture-classement}) \\
+        T6 & Choix de menu invalide & \texttt{9}, puis \texttt{0} & Message d'erreur, nouveau menu, puis arrêt. & \texttt{La valeur doit etre inferieure ou egale a 5.}, puis \texttt{Au revoir !} & OK \\
+        T7 & Titre vide & Entrée vide, puis \texttt{The Matrix} & Champ refusé, puis redemande. & \texttt{Erreur : ce champ ne peut pas etre vide.}, puis titre accepté. & OK \\
+        T8 & Année 3000 & \texttt{3000}, puis \texttt{1999} & Année refusée, puis redemande. & \texttt{La valeur doit etre inferieure ou egale a 2100.}, puis 1999 accepté. & OK \\
+        T9 & Genre inexistant & \texttt{9}, puis \texttt{1,2} & Identifiant hors liste refusé. & \texttt{Identifiants invalides. Tapez des numeros de la liste...}, puis \texttt{[1, 2]}. & OK \\
+        T10 & Note 0 ou 6 & \texttt{0}, \texttt{6}, puis \texttt{3} & 0 et 6 refusés, 3 accepté. & \texttt{La valeur doit etre superieure ou egale a 1.} puis \texttt{La valeur doit etre inferieure ou egale a 5.} ; note 3 acceptée. & OK \\
+        T11 & Identifiant inconnu & \texttt{99} (utilisateur ou film) & Refus sans insertion. & \texttt{Identifiant utilisateur inconnu.} ou \texttt{Identifiant film inconnu.} & OK \\
+        T12 & Recherche sans résultat & \texttt{2}, \texttt{zzz} & Aucun film affiché. & \texttt{Aucun film trouve.} & OK \\
+        T13 & Option 0 & \texttt{0} & Arrêt propre du programme. & \texttt{Au revoir !} & OK \\
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\noindent Les messages de la console sont écrits en ASCII dans le code livré, par compatibilité avec les terminaux Windows ; les captures et les extraits ci-dessus reproduisent donc exactement la sortie réelle, notamment \og Evaluer \fg{} et \og enregistree \fg{}.
 
 \section{Vérification des résultats}
 
 Les résultats ont été vérifiés par deux moyens complémentaires :
 \begin{itemize}
-    \item \textbf{Côté application} : contrôle visuel des messages affichés par le menu console (ajout confirmé, liste, classement, message d'évaluation enregistrée).
-    \item \textbf{Côté base de données} : exécution des requêtes SQL dans SQL Developer (par exemple \texttt{SELECT * FROM film;} ou \texttt{SELECT * FROM note;}) pour confirmer l'insertion des données.
+    \item \textbf{Côté application} : contrôle visuel des messages affichés par le menu console (ajout confirmé, liste, classement et confirmation de l'évaluation).
+    \item \textbf{Côté base de données} : exécution de \texttt{SELECT * FROM note;} sur le service Oracle \texttt{FREEPDB1} après le scénario T1--T5, afin de confirmer que la note de T4 est bien persistée.
 \end{itemize}
 
-\section{Captures d'écran}
+\noindent La capture de la figure~\ref{fig:verification-note} a été obtenue avec SQL*Plus, SQL Developer n'étant pas installé sur la machine de test. La requête est identique à celle que l'on saisirait dans SQL Developer.
+
+\begin{lstlisting}[style=base, caption={Requête de vérification reproductible dans SQL Developer}, label={lst:verif-note}]
+SELECT * FROM note ORDER BY id_note;
+\end{lstlisting}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_afficher.png}
-    \caption{Affichage de la liste des films (option 1)}
+    \includegraphics[width=0.78\textwidth]{figures/verification_note.png}
+    \caption{Vérification Oracle après T4--T5 (sortie réelle de SQL*Plus)}
+    \label{fig:verification-note}
+\end{figure}
+
+\noindent La dernière ligne, \texttt{id\_note = 5}, \texttt{valeur\_note = 3}, \texttt{id\_film = 1}, \texttt{id\_utilisateur = 1} et \texttt{commentaire = Bon film}, correspond exactement aux saisies de T4. Elle apporte la preuve que l'évaluation n'est pas seulement affichée par l'application : elle est enregistrée dans Oracle.
+
+\section{Captures d'écran}
+
+Les figures ci-dessous montrent la console après exécution de chaque étape du scénario.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/test_afficher.png}
+    \caption{Affichage de la liste des films (option 1, après exécution des tests)}
     \label{fig:capture-liste}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_recherche.png}
-    \caption{Recherche d'un film (option 2)}
+    \includegraphics[width=0.62\textwidth]{figures/test_recherche.png}
+    \caption{Recherche d'un film (option 2, après exécution des tests)}
     \label{fig:capture-recherche}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_ajoute.png}
-    \caption{Ajout d'un film (option 3)}
+    \includegraphics[width=0.62\textwidth]{figures/test_ajoute.png}
+    \caption{Ajout d'un film (option 3, après exécution des tests)}
     \label{fig:capture-ajout}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/test_evalue.png}
-    \caption{Évaluation d'un film avec une note entière (option 4)}
+    \includegraphics[width=0.62\textwidth]{figures/test_evalue.png}
+    \caption{Évaluation d'un film avec une note entière (option 4, après exécution des tests)}
     \label{fig:capture-evaluation}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth]{figures/afficher_meilleure.png}
-    \caption{Classement des films les mieux notés (option 5)}
+    \includegraphics[width=0.62\textwidth]{figures/afficher_meilleure.png}
+    \caption{Classement des films les mieux notés (option 5, après exécution des tests)}
     \label{fig:capture-classement}
 \end{figure}
 
@@ -75,6 +104,8 @@ Les résultats ont été vérifiés par deux moyens complémentaires :
 Les tests réalisés sont des tests manuels fonctionnels. Les limites connues :
 \begin{itemize}
     \item absence de tests automatisés (scripts unitaires) ;
-    \item jeu de données de test limité (4 films, 3 utilisateurs, 4 notes initiales) ;
-    \item la gestion des doublons d'évaluation (même utilisateur / même film) n'est pas contrainte par une règle \texttt{UNIQUE} dans le schéma actuel.
+    \item jeu de données initial limité (4 films, 3 utilisateurs, 4 notes) avant le scénario de test ;
+    \item la gestion des doublons d'évaluation (même utilisateur / même film) n'est pas contrainte par une règle \texttt{UNIQUE} dans le schéma actuel ;
+    \item le classement de l'option~5 repose sur la moyenne arithmétique sans nombre minimal de notes : Interstellar, avec une seule note \texttt{5/5} (fig.~\ref{fig:capture-classement}), devance Inception qui dispose de trois notes et d'une moyenne de \texttt{4/5}. Un seuil minimal de notes ou une moyenne pondérée donnerait un classement plus représentatif ;
+    \item l'énoncé fixe des notes entières comprises entre 1 et 5. L'interface refuse bien \texttt{4.5} et \texttt{4,5}, mais l'affichage d'une moyenne décimale reste un choix d'implémentation à expliciter : il faudrait soit l'assumer comme simple indicateur, soit l'arrondir pour rester strictement aligné sur l'énoncé.
 \end{itemize}

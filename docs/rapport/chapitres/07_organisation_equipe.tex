@@ -20,7 +20,9 @@ Le suivi des tâches a été fait avec un tableau de type Kanban (colonnes À fa
 
 \section{Répartition des rôles}
 
-\begin{table}[htbp]
+Les lots de travail ont été attribués par tirage au sort, puis chaque membre est resté responsable de ses propres fichiers afin de limiter les conflits lors des synchronisations avec le dépôt.
+
+\begin{table}[H]
   \centering
   \caption{Répartition des rôles dans l'équipe}
   \label{tab:roles}
@@ -46,19 +48,17 @@ Le suivi des tâches a été fait avec un tableau de type Kanban (colonnes À fa
       & Menu principal et boucle d'exécution (\texttt{main.py}) ;
         validation des saisies (\texttt{utils.py}) ;
         ajout d'un film (\texttt{ajout\_film.py}) ;
-        évaluation d'un film. \\
+        évaluation d'un film (\texttt{ratings.py}). \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-« Les lots de travail ont été attribués par tirage au sort, puis chaque membre est resté responsable de ses propres fichiers afin de limiter les conflits lors de la fusion des modifications. »
-
 \section{Outils collaboratifs (Git/GitHub)}
 
-Le projet a été versionné avec Git et hébergé sur GitHub pour partager le code source (SQL/Python) et le rapport LaTeX.
+Le projet a été versionné avec Git et hébergé sur GitHub pour partager le code source (SQL/Python) et le rapport LaTeX. L'équipe a travaillé directement sur la branche \texttt{main} : aucune branche de fonctionnalité ni revue formelle n'a été utilisée. Pour limiter les écrasements, chaque fichier avait un seul responsable (\emph{un fichier = un responsable}), comme indiqué dans le tableau~\ref{tab:roles}. Le dépôt est disponible à l'adresse \url{https://github.com/mohamedelghazouani/movie-rating-system}.
 
-\subsection*{Workflow Git utilisé}
-Le workflow suivi (simplifié) est représenté par la figure~\ref{fig:workflow-git} : travail sur une branche de fonctionnalité, commits, puis intégration dans la branche principale après synchronisation.
+\subsection{Workflow Git appliqué}
+Le workflow réellement appliqué est représenté par la figure~\ref{fig:workflow-git}. À chaque session, le membre récupère d'abord l'état du dépôt avec \texttt{git pull}, modifie ses propres fichiers, enregistre avec \texttt{git add} et \texttt{git commit}, puis publie avec \texttt{git push} : c'est la règle \emph{Pull avant / Push après}.
 
 \begin{figure}[H]
     \centering
@@ -67,57 +67,93 @@ Le workflow suivi (simplifié) est représenté par la figure~\ref{fig:workflow-
         box/.style={draw=accentblue, rounded corners, fill=codegray, minimum width=2.8cm, minimum height=0.9cm, align=center, font=\small},
         arrow/.style={-{Latex[length=2.2mm]}, thick, accentblue}
     ]
-        \node[box] (main) {main};
-        \node[box, right=of main] (branch) {branche feature};
-        \node[box, right=of branch] (commit) {commits};
-        \node[box, right=of commit] (pr) {pull/merge};
-        \node[box, right=of pr] (main2) {main à jour};
+        \node[box] (pull) {1. \texttt{git pull}};
+        \node[box, right=of pull] (edit) {2. Modification de ses fichiers};
+        \node[box, right=of edit] (commit) {3. \texttt{git add} + \texttt{git commit}};
+        \node[box, right=of commit] (push) {4. \texttt{git push}};
 
-        \draw[arrow] (main) -- node[above,font=\scriptsize] {création} (branch);
-        \draw[arrow] (branch) -- node[above,font=\scriptsize] {développement} (commit);
-        \draw[arrow] (commit) -- node[above,font=\scriptsize] {revue} (pr);
-        \draw[arrow] (pr) -- node[above,font=\scriptsize] {intégration} (main2);
-        \draw[arrow] (main.south) -- ++(0,-0.8) -| node[pos=0.25, below,font=\scriptsize] {pull/sync régulier} (branch.south);
+        \draw[arrow] (pull) -- node[above,font=\scriptsize] {avant de travailler} (edit);
+        \draw[arrow] (edit) -- (commit);
+        \draw[arrow] (commit) -- node[above,font=\scriptsize] {après modification} (push);
+        \draw[arrow] (push.north) -- ++(0,1.0) |- node[pos=0.4, above, font=\scriptsize] {cycle répété sur \texttt{main}} (pull.north);
     \end{tikzpicture}
-    \caption{Workflow Git simplifié utilisé par l'équipe}
+    \caption{Workflow Git réel : travail direct sur \texttt{main}, Pull avant / Push après}
     \label{fig:workflow-git}
 \end{figure}
 
-\section{Planning prévisionnel}
+\section{Calendrier de réalisation}
 
-Le planning ci-dessous est un planning prévisionnel (simplifié) correspondant aux phases du mini-projet.
+Le projet a été réalisé sur une semaine, du 14 au 20 décembre 2026, avec des tâches menées en parallèle selon la répartition du tableau~\ref{tab:roles}. La figure~\ref{fig:gantt} présente ce calendrier réel en jours.
 
 \begin{figure}[H]
     \centering
-    \begin{tikzpicture}[scale=0.72, transform shape, x=0.72cm,y=0.6cm]
-        \draw[accentblue, thick] (0,0) -- (12,0);
-        \foreach \x/\lab in {0/S1,2/S2,4/S3,6/S4,8/S5,10/S6,12/S7} {
-            \draw[accentblue] (\x,0.1) -- (\x,-0.1) node[below,font=\scriptsize] {\lab};
+    \begin{tikzpicture}[scale=0.82, transform shape, x=1.35cm,y=0.65cm]
+        % Axe des jours
+        \draw[accentblue, thick] (0,0) -- (7,0);
+        \foreach \x/\lab in {0/Lun 14,1/Mar 15,2/Mer 16,3/Jeu 17,4/Ven 18,5/Sam 19,6/Dim 20,7/} {
+            \draw[accentblue] (\x,0.1) -- (\x,-0.1);
         }
-        % barres (y depuis le haut)
-        \node[anchor=east,font=\scriptsize] at (-0.1,-1) {Conception BD};
+        \foreach \x/\lab in {0/Lun 14,1/Mar 15,2/Mer 16,3/Jeu 17,4/Ven 18,5/Sam 19,6/Dim 20} {
+            \node[below,font=\scriptsize, align=center] at (\x+0.5,-0.12) {\lab};
+        }
+        % Grille légère
+        \foreach \x in {0,1,2,3,4,5,6,7} {
+            \draw[codeframe, dotted] (\x,0) -- (\x,-6.8);
+        }
+        % Barres (travail en parallèle)
+        \node[anchor=east,font=\scriptsize] at (-0.1,-1) {Conception BD / MCD-MLD};
         \fill[codegray,draw=accentblue] (0,-1.35) rectangle (3,-0.65);
-        \node[anchor=east,font=\scriptsize] at (-0.1,-2.2) {Scripts SQL};
-        \fill[codegray,draw=accentblue] (2,-2.55) rectangle (5,-1.85);
+
+        \node[anchor=east,font=\scriptsize] at (-0.1,-2.2) {Scripts SQL Oracle};
+        \fill[codegray,draw=accentblue] (0.5,-2.55) rectangle (4,-1.85);
+
         \node[anchor=east,font=\scriptsize] at (-0.1,-3.4) {Application Python};
-        \fill[codegray,draw=accentblue] (4,-3.75) rectangle (8,-3.05);
-        \node[anchor=east,font=\scriptsize] at (-0.1,-4.6) {Tests};
-        \fill[codegray,draw=accentblue] (7,-4.95) rectangle (10,-4.25);
+        \fill[codegray,draw=accentblue] (1,-3.75) rectangle (6,-3.05);
+
+        \node[anchor=east,font=\scriptsize] at (-0.1,-4.6) {Tests et captures};
+        \fill[codegray,draw=accentblue] (3,-4.95) rectangle (7,-4.25);
+
         \node[anchor=east,font=\scriptsize] at (-0.1,-5.8) {Rapport / livrable};
-        \fill[codegray,draw=accentblue] (6,-6.15) rectangle (12,-5.45);
+        \fill[codegray,draw=accentblue] (2,-6.15) rectangle (7,-5.45);
     \end{tikzpicture}
-    \caption{Planning prévisionnel (Gantt simplifié)}
+    \caption{Calendrier réel de réalisation (14--20 décembre 2026), tâches menées en parallèle}
     \label{fig:gantt}
 \end{figure}
 
 \section{Difficultés rencontrées}
+\label{sec:difficultes-equipe}
 
-Au cours du projet, l'équipe a rencontré plusieurs difficultés, notamment :
-\begin{itemize}
-    \item \textbf{Prise en main de Git/GitHub} : l'adaptation au workflow Git (branches, commits, pull/push, résolution de conflits) a demandé un temps d'apprentissage au début du projet.
-    \item \textbf{Travail simultané sur les mêmes fichiers} : le fait de travailler en même temps a parfois provoqué des conflits de fusion, en particulier sur les scripts SQL et certains modules Python.
-    \item \textbf{Coordination de l'équipe} : il a fallu synchroniser l'avancement entre la base de données, l'application Python et la rédaction du rapport.
-    \item \textbf{Configuration technique} : la mise en place de l'environnement Oracle et de la connexion Python--Oracle a nécessité des ajustements.
-\end{itemize}
+Le tableau~\ref{tab:difficultes} ne présente pas des difficultés génériques : il relate les incidents effectivement observés pendant le projet et identifiables dans l'historique Git ou dans l'environnement de test. La valeur du mot de passe n'est volontairement pas reproduite.
 
-Pour limiter ces problèmes, l'équipe a adopté une meilleure répartition des tâches, des commits plus fréquents et une synchronisation régulière avant les modifications.
+\begin{table}[H]
+  \centering
+  \caption{Difficultés réelles, causes et solutions appliquées}
+  \label{tab:difficultes}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+                                   >{\raggedright\arraybackslash}X
+                                   >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Difficulté} & \textbf{Cause} & \textbf{Solution} \\
+    \midrule
+    Conflit Git non résolu dans \texttt{src/db.py}
+      & Un \texttt{pull}/\texttt{stash} a laissé les marqueurs \texttt{<<<<<<<} et \texttt{>>>>>>>} dans le fichier, qui a ensuite été commité. La compilation donnait \texttt{SyntaxError: invalid syntax}.
+      & Suppression manuelle des marqueurs, conservation de la version validée, puis vérification par \texttt{python -m py\_compile src/db.py}. \\
+    Mot de passe présent dans le dépôt public
+      & \texttt{src/config.py} contenait de vrais identifiants Oracle et a été poussé sur GitHub.
+      & Fichier supprimé (commit \texttt{04c7ca2}), \texttt{config.py} ajouté au \texttt{.gitignore}, mot de passe changé et seul \texttt{config.example.py} conservé dans le dépôt. \\
+    Deux versions de Python installées
+      & Python 3.13.7 était utilisé par défaut alors qu'il ne contenait pas \texttt{oracledb} ; Python 3.8.10 contenait \texttt{oracledb 3.0.0}.
+      & \texttt{requirements.txt} épinglé à \texttt{oracledb==3.0.0} et exécution avec Python 3.8 (\texttt{py -3.8}) documentée dans l'annexe installation. \\
+    Service Oracle \texttt{XEPDB1} au lieu de \texttt{FREEPDB1}
+      & Les premières versions de \texttt{config.example.py} reprenaient le service habituel d'Oracle XE, alors que l'installation est Oracle AI Database 26ai Free.
+      & DSN corrigé en \texttt{localhost:1521/FREEPDB1} dans la configuration livrée et dans le glossaire. \\
+    Nom de module sans fichier correspondant
+      & \texttt{main.py} importait \texttt{ajout\_film} avant la création de \texttt{ajout\_film.py}, et \texttt{db.py} importe \texttt{config} alors que seul \texttt{config.example.py} est versionné.
+      & Ajout de la fonction \texttt{importer()} : le menu affiche \texttt{[Info] Module ... indisponible} au lieu de s'arrêter, et l'annexe demande de copier \texttt{config.example.py} vers \texttt{config.py}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent Ces incidents expliquent le maintien d'un seul responsable par fichier, la vérification de la compilation avant les commits et la séparation stricte entre configuration exemple et identifiants réels.

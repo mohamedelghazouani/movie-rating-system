@@ -78,6 +78,7 @@
         {Ô}{{\^O}}1
         {Ù}{{\`U}}1 {Û}{{\^U}}1 {Ü}{{\"U}}1
         {Ç}{{\c{C}}}1
+        {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
         {'}{{'}}1 {`}{{\`{}}}1
 }
 \lstdefinestyle{sqlstyle}{
@@ -95,6 +96,15 @@
     commentstyle=\color{codecomment}\itshape,
     stringstyle=\color{codestring},
     morekeywords={self, as, with, True, False, None}
+}
+% Style compact pour le code source complet en annexe
+\lstdefinestyle{codefull}{
+    style=base,
+    basicstyle=\ttfamily\scriptsize,
+    numbersep=4pt,
+    xleftmargin=0.8em,
+    framexleftmargin=0.6em,
+    framesep=2pt
 }
 \lstset{style=base}
 \renewcommand{\lstlistingname}{Extrait de code}
@@ -174,7 +184,7 @@
 % ============================================================
 % Mettre \todosfalse pour masquer tous les TODO avant le rendu final.
 \newif\iftodos
-\todosfalse % masqué pour le rendu final (voir A_COMPLETER.md)
+\todosfalse % masqué pour le rendu final
 \newcommand{\todo}[1]{%
     \iftodos
         \par\medskip

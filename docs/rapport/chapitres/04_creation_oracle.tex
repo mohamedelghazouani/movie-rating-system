@@ -5,57 +5,58 @@
 
 Ce chapitre décrit la mise en place de la base de données sous Oracle : création des tables, définition des contraintes et insertion d'un jeu de données de test.
 
-\section{Scripts de création des tables}
+\section{Utilisateur Oracle dédié}
 
-Les tables sont créées dans un ordre compatible avec les dépendances référentielles : \texttt{GENRE}, \texttt{FILM} et \texttt{UTILISATEUR} sont créées avant les tables dépendantes \texttt{FILM\_GENRE} et \texttt{NOTE}.
+La connexion ne utilise pas le compte administrateur d'Oracle (\texttt{SYS} ou \texttt{SYSTEM}) mais un compte créé pour le projet : \texttt{movie\_app}. Ce principe du \emph{moindre privilège} limite les dégâts possibles en cas d'erreur dans un script ou dans le code Python. Le tableau~\ref{tab:privilèges} résume les droits observés sur ce compte.
+
+\begin{table}[H]
+    \centering
+    \caption{Compte \texttt{movie\_app} et privilèges observés}
+    \label{tab:privilèges}
+    \small
+    \begin{tabularx}{\textwidth}{@{}l X@{}}
+        \toprule
+        \textbf{Élément} & \textbf{Valeur} \\
+        \midrule
+        Compte & \texttt{MOVIE\_APP}, statut \texttt{OPEN}. \\
+        Tablespaces & \texttt{USERS} pour les données, \texttt{TEMP} pour les tris temporaires. \\
+        Privilèges système & \texttt{CREATE SESSION}, \texttt{CREATE TABLE}, \texttt{CREATE VIEW}, \texttt{CREATE SEQUENCE}. \\
+        Rôles & aucun rôle attribué (pas de \texttt{DBA}, pas de \texttt{RESOURCE}). \\
+        Droits sur les autres schémas & aucun ; le compte ne travaille que dans son propre schéma. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\noindent Ces droits suffisent à créer les cinq tables du projet et à les interroger, mais interdisent toute administration de la base et tout accès aux objets d'un autre utilisateur. Les identifiants sont conservés dans \texttt{src/config.py}, fichier non versionné dont le modèle est \texttt{config.example.py}.
+
+\section{Ordre d'exécution des scripts}
+
+Les tables sont créées dans un ordre compatible avec les dépendances référentielles : \texttt{GENRE}, \texttt{FILM} et \texttt{UTILISATEUR} sont créées avant les tables dépendantes \texttt{FILM\_GENRE} et \texttt{NOTE}. Le tableau~\ref{tab:ordre-scripts} donne l'ordre à respecter et le résultat attendu à chaque étape.
+
+\begin{table}[H]
+    \centering
+    \caption{Ordre d'exécution des scripts SQL}
+    \label{tab:ordre-scripts}
+    \small
+    \begin{tabularx}{\textwidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Script} & \textbf{Rôle} & \textbf{Résultat attendu} \\
+        \midrule
+        \texttt{00\_reset.sql} & Remise à zéro (optionnelle) & Les cinq tables du projet sont supprimées dans l'ordre inverse des dépendances. \\
+        \texttt{01\_schema.sql} & Création & Les cinq tables, leurs clés et leurs contraintes nommées sont créées. \\
+        \texttt{02\_seed.sql} & Jeu de données & 5 genres, 4 films, 7 liaisons, 3 utilisateurs et 4 notes sont insérés. \\
+        \texttt{03\_queries.sql} & Consultation & Les requêtes Q1 à Q10 sont disponibles ; ce script ne modifie pas les données. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
 Les types Oracle utilisés sont notamment \texttt{NUMBER} (identifiants, note, année), \texttt{VARCHAR2} (libellés, titre, e-mail, commentaire) et \texttt{DATE} (date de publication). Les clés primaires sont générées automatiquement avec \texttt{GENERATED ALWAYS AS IDENTITY}.
 
-\begin{lstlisting}[style=sqlstyle, caption={Script de création des tables (extrait de \texttt{01\_schema.sql})}, label={lst:create-tables}]
-CREATE TABLE genre (
-    id_genre      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    libelle_genre VARCHAR2(50) NOT NULL UNIQUE
-);
-
-CREATE TABLE film (
-    id_film      NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    titre        VARCHAR2(200) NOT NULL,
-    annee_sortie NUMBER(4) CHECK (annee_sortie BETWEEN 1888 AND 2100)
-);
-
-CREATE TABLE film_genre (
-    id_film  NUMBER NOT NULL,
-    id_genre NUMBER NOT NULL,
-    CONSTRAINT pk_film_genre PRIMARY KEY (id_film, id_genre),
-    CONSTRAINT fk_fg_film  FOREIGN KEY (id_film)
-        REFERENCES film(id_film) ON DELETE CASCADE,
-    CONSTRAINT fk_fg_genre FOREIGN KEY (id_genre)
-        REFERENCES genre(id_genre)
-);
-
-CREATE TABLE utilisateur (
-    id_utilisateur  NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nom_utilisateur VARCHAR2(100) NOT NULL,
-    email           VARCHAR2(150) NOT NULL UNIQUE
-);
-
-CREATE TABLE note (
-    id_note          NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    valeur_note      NUMBER(1) NOT NULL CHECK (valeur_note BETWEEN 1 AND 5),
-    commentaire      VARCHAR2(500),
-    date_publication DATE DEFAULT SYSDATE NOT NULL,
-    id_film          NUMBER NOT NULL,
-    id_utilisateur   NUMBER NOT NULL,
-    CONSTRAINT fk_note_film FOREIGN KEY (id_film)
-        REFERENCES film(id_film) ON DELETE CASCADE,
-    CONSTRAINT fk_note_user FOREIGN KEY (id_utilisateur)
-        REFERENCES utilisateur(id_utilisateur)
-);
-\end{lstlisting}
+Le script complet \texttt{01\_schema.sql} est reproduit en annexe~A (extrait~\ref{lst:full-schema}). La table \texttt{FILM\_GENRE} porte une clé primaire composée et deux clés étrangères ; la table \texttt{NOTE} vérifie que \texttt{valeur\_note} est un entier entre 1 et 5.
 
 \section{Contraintes}
 
-Les contraintes effectivement définies dans le script sont :
+Les contraintes effectivement définies dans le script sont récapitulées dans le tableau~\ref{tab:contraintes}. Les contraintes \texttt{CHECK} et les clés étrangères y sont nommées : en cas de violation, Oracle affiche directement le nom de la règle enfreinte (par exemple \texttt{ORA-02290: check constraint (CK\_NOTE\_VALEUR) violated}), ce qui facilite le diagnostic.
 
 \begin{table}[H]
     \centering
@@ -67,13 +68,26 @@ Les contraintes effectivement définies dans le script sont :
         \textbf{Table} & \textbf{Type} & \textbf{Détail} \\
         \midrule
         GENRE & PK / UNIQUE / NOT NULL & \texttt{id\_genre} PK ; \texttt{libelle\_genre} UNIQUE, NOT NULL. \\
-        FILM & PK / CHECK / NOT NULL & \texttt{id\_film} PK ; \texttt{titre} NOT NULL ; \texttt{annee\_sortie} CHECK 1888--2100. \\
+        FILM & PK / CHECK / NOT NULL & \texttt{id\_film} PK ; \texttt{titre} NOT NULL ; \texttt{annee\_sortie} CHECK \texttt{ck\_annee\_sortie} (1888--2100). \\
         FILM\_GENRE & PK composée / FK & PK (\texttt{id\_film}, \texttt{id\_genre}) ; FK vers FILM (CASCADE) et GENRE. \\
         UTILISATEUR & PK / UNIQUE / NOT NULL & \texttt{id\_utilisateur} PK ; \texttt{email} UNIQUE, NOT NULL ; \texttt{nom\_utilisateur} NOT NULL. \\
-        NOTE & PK / FK / CHECK / NOT NULL & \texttt{id\_note} PK ; FK vers FILM (CASCADE) et UTILISATEUR ; \texttt{valeur\_note} CHECK 1--5, NOT NULL ; \texttt{date\_publication} DEFAULT SYSDATE, NOT NULL. \\
+        NOTE & PK / FK / CHECK / NOT NULL & \texttt{id\_note} PK ; \texttt{fk\_note\_film} CASCADE, \texttt{fk\_note\_user} sans CASCADE ; \texttt{valeur\_note} CHECK \texttt{ck\_note\_valeur} (1--5), NOT NULL ; \texttt{date\_publication} DEFAULT SYSDATE, NOT NULL. \\
         \bottomrule
     \end{tabularx}
 \end{table}
+
+\section{Preuve de l'intégrité de domaine}
+
+Pour vérifier que la contrainte \texttt{ck\_note\_valeur} n'est pas seulement déclarée mais bien appliquée, une insertion avec une note égale à 9 a été exécutée sur la base après la création du schéma. Oracle a refusé l'opération et affiché le message suivant :
+
+\begin{lstlisting}[style=sqlstyle, caption={Insertion d'une note invalide refusée par Oracle}, label={lst:erreur-note-9}]
+INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
+VALUES (9, 'Test invalide', 1, 1);
+
+ORA-02290: check constraint (MOVIE_APP.CK_NOTE_VALEUR) violated
+\end{lstlisting}
+
+\noindent Le message a été observé lors de l'exécution réelle de l'instruction via le pilote Python \texttt{oracledb} ; SQL Developer affiche le même code \texttt{ORA-02290}. L'insertion ayant échoué, aucune ligne n'a été ajoutée et la transaction a été annulée. Le nom \texttt{CK\_NOTE\_VALEUR} dans le message confirme directement le nommage décrit au chapitre~3 : l'erreur désigne la règle enfreinte sans avoir à consulter le catalogue des contraintes.
 
 \section{Migration d'une base existante}
 
@@ -96,21 +110,4 @@ Le script \texttt{02\_seed.sql} insère un jeu de données cohérent pour tester
     \item \textbf{4 évaluations} : Inception (5/5 par Alice, 4/5 par Bob), Titanic (3/5 par Alice), Interstellar (5/5 par Mohamed), avec commentaires.
 \end{itemize}
 
-\begin{lstlisting}[style=sqlstyle, caption={Extrait du script d'insertion (\texttt{02\_seed.sql})}, label={lst:seed-sql}]
-INSERT INTO film (titre, annee_sortie) VALUES ('Inception', 2010);
-
-INSERT INTO film_genre (id_film, id_genre)
-    SELECT f.id_film, g.id_genre FROM film f, genre g
-    WHERE f.titre = 'Inception'
-      AND g.libelle_genre IN ('Action', 'Science-fiction');
-
-INSERT INTO utilisateur (nom_utilisateur, email)
-VALUES ('Alice', 'alice@mail.com');
-
-INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
-    SELECT 5, 'Excellent film !', f.id_film, u.id_utilisateur
-    FROM film f, utilisateur u
-    WHERE f.titre = 'Inception' AND u.nom_utilisateur = 'Alice';
-
-COMMIT;
-\end{lstlisting}
+Le détail des insertions est donné par l'extrait~\ref{lst:full-seed} en annexe~A : les genres et les films sont insérés d'abord, puis les liaisons \texttt{FILM\_GENRE} sont obtenues par \texttt{INSERT...SELECT} afin de récupérer les identifiants générés automatiquement.

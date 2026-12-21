@@ -1,4 +1,4 @@
-# Movie Rating System
+﻿# Movie Rating System
 Application console de gestion et d'evaluation de films (Python + Oracle).
 Mini-projet du module IBDA.
 
@@ -8,7 +8,7 @@ Mini-projet du module IBDA.
 - Membre C : menu console, tests et rapport
 
 ## Technologies
-Python, oracledb, Oracle XE, Git/GitHub
+Python 3.8, oracledb 3.0.0, Oracle AI Database 26ai Free 26.0.2 (FREEPDB1), Git/GitHub
 
 ## Lancer l'application
 1. Executer sql/01_schema.sql puis sql/02_seed.sql dans SQL Developer
