@@ -1,0 +1,16 @@
+% ============================================================
+% annexes/annexe_b_installation.tex -- Annexe B : installation (version courte)
+% ============================================================
+\chapter{Installation et exécution}
+\label{annexe:installation}
+
+\section{Prérequis}
+Python 3.8+ avec \texttt{oracledb} (version \texttt{3.0.0} testée), Oracle AI Database 26ai Free (service \texttt{FREEPDB1}), SQL*Plus ou SQL Developer.
+
+\section{Base de données}
+Avec un utilisateur disposant des droits nécessaires (ou \texttt{system}), exécuter dans l'ordre \texttt{@sql/00\_reset.sql}, \texttt{@sql/01\_schema.sql} puis \texttt{@sql/02\_seed.sql}.
+
+\section{Application Python}
+Copier \texttt{src/config.example.py} vers \texttt{src/config.py}, renseigner \texttt{USER}, \texttt{PASSWORD} et \texttt{DSN}, installer les dépendances avec \texttt{pip install -r requirements.txt}, puis lancer \texttt{python src/main.py}.
+
+Le DSN attendu est \texttt{localhost:1521/FREEPDB1}. Le fichier \texttt{config.py} contient les identifiants locaux et n'est pas versionné. Le code source complet est disponible sur \url{https://github.com/mohamedelghazouani/movie-rating-system}.

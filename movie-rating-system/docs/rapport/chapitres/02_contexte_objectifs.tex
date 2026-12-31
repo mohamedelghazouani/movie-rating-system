@@ -1,0 +1,39 @@
+% ============================================================
+% chapitres/02_contexte_objectifs.tex -- Contexte et objectifs
+% ============================================================
+\chapter{Contexte et objectifs}
+
+\section{Sujet et fonctionnalités}
+
+L'application console \textit{Movie Rating System} gère un catalogue de films stocké dans Oracle. Le programme Python affiche un menu, recueille les saisies, exécute des requêtes SQL paramétrées puis affiche les résultats.
+
+\begin{itemize}
+    \item \textbf{1.} Afficher tous les films (titre, année, genres).
+    \item \textbf{2.} Rechercher un film par titre ou mot-clé.
+    \item \textbf{3.} Ajouter un film (titre, année, genres).
+    \item \textbf{4.} Évaluer un film (utilisateur, film, note entière 1--5, commentaire optionnel).
+    \item \textbf{5.} Afficher le classement par moyenne.
+    \item \textbf{0.} Quitter.
+\end{itemize}
+
+L'utilisateur est identifié par la sélection d'un identifiant existant, sans authentification complète, conformément à l'énoncé.
+
+\section{Outils utilisés}
+
+\begin{table}[H]
+    \centering
+    \caption{Outils et technologies}
+    \label{tab:outils}
+    \small
+    \begin{tabularx}{\textwidth}{@{}lX@{}}
+        \toprule
+        \textbf{Outil} & \textbf{Rôle} \\
+        \midrule
+        Oracle AI Database 26ai Free (service \texttt{FREEPDB1}) & SGBD relationnel. \\
+        Python 3.8.10 + \texttt{oracledb} 3.0.0 & Application console et connexion Oracle. \\
+        SQL*Plus & Exécution des scripts et vérifications SQL (SQL Developer n'est pas installé sur la machine de test). \\
+        Git / GitHub & Versionnement : \url{https://github.com/mohamedelghazouani/movie-rating-system}. \\
+        LaTeX & Rédaction du rapport. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

@@ -1,0 +1,79 @@
+% ============================================================
+% chapitres/09_conclusion.tex -- Conclusion et perspectives
+% ============================================================
+\chapter{Conclusion et perspectives}
+
+\section{Bilan chiffré}
+
+Ce mini-projet a permis de concevoir et de réaliser une application console \textit{Movie Rating System} en Python connectée à Oracle. Le livrable couvre la modélisation, le schéma SQL, les requêtes, l'application Python, les tests et le rapport.
+
+\begin{table}[H]
+  \centering
+  \caption{Bilan chiffré du livrable}
+  \label{tab:bilan-chiffre}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+    \toprule
+    \textbf{Élément} & \textbf{Valeur constatée} \\
+    \midrule
+    Tables Oracle & 5 (\texttt{genre}, \texttt{film}, \texttt{film\_genre}, \texttt{utilisateur}, \texttt{note}). \\
+    Scripts SQL livrés & 4 : \texttt{00\_reset.sql}, \texttt{01\_schema.sql}, \texttt{02\_seed.sql}, \texttt{03\_queries.sql}. \\
+    Requêtes SQL documentées & 10 (Q1 à Q10), dont 6 développées avec leur résultat et 4 simplement mentionnées (Q3, Q4, Q9, Q10). \\
+    Modules Python & 6 modules métier (\texttt{db.py}, \texttt{utils.py}, \texttt{main.py}, \texttt{films.py}, \texttt{ajout\_film.py}, \texttt{ratings.py}) + \texttt{config.example.py}. \\
+    Fonctions Python & 18 fonctions définies dans \texttt{src/}. \\
+    Scénarios de test rejoués & 13 (T1--T5 positifs, T6--T13 négatifs/erreurs). \\
+    Suivi GitHub & Dépôt public avec historique de commits ; pull request \#11 et issues \#6 et \#7 visibles dans l'historique Git. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Objectifs du sujet et preuves}
+
+\begin{table}[H]
+  \centering
+  \caption{Correspondance objectifs du sujet / réalisation / preuve}
+  \label{tab:objectifs-preuves}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}
+                                   >{\raggedright\arraybackslash}p{1.4cm}
+                                   >{\raggedright\arraybackslash}X
+                                   >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Objectif / livrable} & \textbf{Réalisé} & \textbf{Réalisation} & \textbf{Preuve} \\
+    \midrule
+    MCD / MLD & Oui & 4 entités, 3 associations, passage au relationnel avec table de jonction \texttt{FILM\_GENRE}. & Chapitre~3, figures MCD/MLD. \\
+    Scripts SQL Oracle & Oui & Création des tables, contraintes nommées, jeu d'essai et requêtes de consultation. & \texttt{sql/00\_reset.sql} à \texttt{sql/03\_queries.sql}, annexe A. \\
+    Application console Python--Oracle & Oui & Menu 1--5/0, consultation, recherche, ajout transactionnel, évaluation, classement. & \texttt{src/}, chapitres~6 et~8, captures T1--T5. \\
+    Contraintes et gestion des erreurs & Oui & Contraintes \texttt{CHECK} et clés étrangères, requêtes paramétrées, validation des saisies, \texttt{rollback()}. & Chapitres~4 et~6 (preuve \texttt{ORA-02290}), tests T6--T13. \\
+    Rapport et livrables & Oui & Rapport LaTeX, code source, scripts SQL, README et captures. & \texttt{rapport.pdf}, annexe A, annexe B, ZIP final. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Difficultés}
+
+Les difficultés rencontrées (conflit Git, gestion du fichier de configuration, versions Python, service Oracle, import de module) sont détaillées dans la section~\ref{sec:difficultes-equipe}. Elles ont conduit à des règles simples : un responsable par fichier, vérification avant \texttt{commit} et séparation entre la configuration réelle et l'exemple versionné.
+
+\section{Améliorations possibles}
+
+Les perspectives ci-dessous sont classées par priorité.
+
+\begin{table}[H]
+  \centering
+  \caption{Perspectives d'amélioration, priorité et exemple concret}
+  \label{tab:perspectives}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\textwidth}{@{}p{1.8cm}>{\raggedright\arraybackslash}p{3.2cm}X@{}}
+    \toprule
+    \textbf{Priorité} & \textbf{Évolution} & \textbf{Exemple concret} \\
+    \midrule
+    Haute & Empêcher le doublon d'évaluation & Ajouter \texttt{CONSTRAINT uq\_note\_user\_film UNIQUE (id\_utilisateur, id\_film)} sur \texttt{note}, puis adapter \texttt{evaluer\_film()} pour signaler proprement la violation. \\
+    Haute & Rendre le classement plus fiable & Imposer un seuil minimal de notes ou une moyenne pondérée ; par exemple exclure les films avec une seule note ou appliquer une pondération de type IMDb. \\
+    Moyenne & Accélérer les requêtes fréquentes & Créer des index sur \texttt{note(id\_film)} pour les jointures/agrégations et sur \texttt{film(titre)} pour la recherche par mot-clé. \\
+    Moyenne & Compléter les fonctions métier & Ajouter la modification et la suppression des films et des évaluations, avec contrôle des droits des utilisateurs. \\
+    Basse & Améliorer la qualité logicielle & Ajouter des tests automatisés Python, une journalisation des erreurs et une interface web conservant la même base Oracle. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
