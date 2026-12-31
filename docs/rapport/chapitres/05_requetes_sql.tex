@@ -3,149 +3,68 @@
 % ============================================================
 \chapter{Requêtes SQL}
 
-Ce chapitre présente les requêtes SQL du projet (fichier \texttt{03\_queries.sql}) : certaines alimentent directement l'application console, les autres sont exécutées pour l'analyse. Le tableau~\ref{tab:synthese-requetes} donne pour chacune son objectif, son résultat sur le \emph{jeu initial} obtenu après \texttt{02\_seed.sql}, et son éventuel lien avec le menu Python. Les résultats \emph{après scénario de test} sont présentés au chapitre~8.
+Les requêtes (fichier \texttt{03\_queries.sql}) alimentent l'application ou servent à l'analyse. Le tableau~\ref{tab:synthese-requetes} donne, pour chaque requête, l'objectif, le résultat sur le jeu initial (après \texttt{02\_seed.sql}) et le lien menu/fonction.
 
 \begin{table}[H]
-    \centering
-    \caption{Synthèse des requêtes : objectif, résultat et lien avec l'application}
-    \label{tab:synthese-requetes}
-    \footnotesize
-    \begin{tabularx}{\textwidth}{@{}c p{2.4cm} X p{1.2cm} p{3.4cm}@{}}
-        \toprule
-        \textbf{ID} & \textbf{Objectif} & \textbf{Résultat (jeu initial)} & \textbf{Menu} & \textbf{Fonction Python} \\
-        \midrule
-        Q1 & Afficher films et genres & 4 films (ids 1--4) & 1 & \texttt{films.} \texttt{afficher\_films()} \\
-        Q2 & Rechercher un film & 1 ligne : Inception (2010) pour \texttt{:mot = Inception} & 2 & \texttt{films.} \texttt{rechercher\_film()} \\
-        Q3 & Liste des utilisateurs & 3 lignes : Alice, Bob, Mohamed & 4 (interne) & \texttt{ratings.} \texttt{evaluer\_film()}\newline SQL en dur \\
-        Q4 & Liste des genres & 5 genres : Action, Science-fiction, Drame, Romance, Animation & 3 (interne) & \texttt{ajout\_film.} \texttt{get\_all\_genres()}\newline SQL en dur \\
-        Q5 & Évaluations d'un film & 2 notes sur Inception : Bob 4, Alice 5 & --- & --- (analyse SQL Developer) \\
-        Q6 & Classement par moyenne & Interstellar 5 ; Inception 4,5 ; Titanic 3 & 5 & \texttt{ratings.} \texttt{afficher\_} \texttt{meilleurs\_films()}\newline départage par \texttt{f.titre} \\
-        Q7 & Classement avec films sans note & 4 films ; Princess Mononoke sans note & --- & --- (analyse SQL Developer) \\
-        Q8 & Films de moyenne $\geq 4$ & Interstellar 5 ; Inception 4,5 & --- & --- (analyse SQL Developer) \\
-        Q9 & Films par genre & Drame 2, Science-fiction 2, Action 1, Animation 1, Romance 1 & --- & --- (analyse SQL Developer) \\
-        Q10 & Notes par utilisateur & Alice 2 notes / 4 ; Bob 1 / 4 ; Mohamed 1 / 5 & --- & --- (analyse SQL Developer) \\
-        \bottomrule
-    \end{tabularx}
+\centering
+\caption{Synthèse des requêtes Q1 à Q10}
+\label{tab:synthese-requetes}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}p{0.7cm}X X p{1.2cm}X@{}}
+\toprule
+\textbf{ID} & \textbf{Objectif} & \textbf{Résultat (jeu initial)} & \textbf{Menu} & \textbf{Fonction / usage} \\
+\midrule
+Q1 & Afficher films et genres & 4 films (ids 1--4) avec genres & 1 & \texttt{afficher\_films()} \\
+Q2 & Recherche par mot-clé (\texttt{:mot}) & 1 ligne : Inception (2010) & 2 & \texttt{rechercher\_film()} \\
+Q3 & Liste utilisateurs & Alice, Bob, Mohamed & 4 & SQL interne \texttt{evaluer\_film()} \\
+Q4 & Liste genres & 5 genres & 3 & SQL interne \texttt{get\_all\_genres()} \\
+Q5 & Évaluations d'un film & Inception : Bob 4, Alice 5 & -- & Analyse SQL \\
+Q6 & Classement par moyenne & Interstellar 5 ; Inception 4,5 ; Titanic 3 & 5 & \texttt{afficher\_meilleurs\_}\newline\texttt{films()} \\
+Q7 & Classement avec films sans note & 4 films ; Princess Mononoke = NULL & -- & Analyse SQL \\
+Q8 & Moyenne $\geq 4$ & Interstellar 5 ; Inception 4,5 & -- & Analyse SQL \\
+Q9 & Films par genre & Drame 2, SF 2, Action 1, Animation 1, Romance 1 & -- & Analyse SQL \\
+Q10 & Nombre et moyenne des notes par utilisateur & Alice : 2 notes (4) ; Bob : 1 (4) ; Mohamed : 1 (5) & -- & Analyse SQL \\
+\bottomrule
+\end{tabularx}
 \end{table}
 
-\noindent Q3, Q4, Q9 et Q10 ne sont que mentionnées dans ce tableau : Q3 et Q4 sont exécutées en dur par les fonctions Python concernées, tandis que Q9 et Q10 servent à l'analyse directe dans SQL Developer. Le code complet des dix requêtes figure dans l'extrait~\ref{lst:full-queries} en annexe~A.
+\noindent Q3, Q4, Q9 et Q10 ne sont que mentionnées : Q3 et Q4 sont exécutées directement dans Python ; Q9 et Q10 servent à l'analyse SQL. Les énoncés SQL complets figurent dans \texttt{sql/03\_queries.sql} et le lien avec Python est expliqué en annexe~\ref{annexe:code} (tableau~\ref{tab:acces-bd}).
 
-\section{Affichage et recherche}
+\section{Exemples détaillés}
 
-Les requêtes Q1 et Q2 reposent sur la même projection : identifiant, titre, année et genres agrégés avec \texttt{LISTAGG}, soit la colonne \texttt{GENRES} visible en figure~\ref{fig:capture-recherche}. Q1 liste tous les films ; Q2 applique un filtre \texttt{LIKE} insensible à la casse, avec le paramètre nommé \texttt{:mot} fourni par Python ou saisi dans SQL Developer. Les extraits ci-dessous sont importés du fichier \texttt{03\_queries.sql} livré.
-
-\lstinputlisting[style=sqlstyle, caption={Affichage des films avec genres (Q1)}, label={lst:q1}, firstline=9, lastline=17]{../../sql/03_queries.sql}
+\textbf{Q1/Q2} (consultation) : jointure \texttt{FILM}--\texttt{FILM\_GENRE}--\texttt{GENRE} avec \texttt{LISTAGG} et regroupement par film ; Q2 ajoute un filtre insensible à la casse sur \texttt{UPPER(f.titre)} au moyen du paramètre lié \texttt{:mot} (encadré de \texttt{\%} côté Python), sans jamais concaténer la saisie dans le texte SQL.
 
 \begin{table}[H]
-    \centering
-    \caption{Résultat de Q1 sur le jeu initial}
-    \label{tab:resultat-q1}
-    \small
-    \begin{tabularx}{0.95\textwidth}{@{}c l l X@{}}
-        \toprule
-        \textbf{Id} & \textbf{Titre} & \textbf{Année} & \textbf{Genres} \\
-        \midrule
-        1 & Inception & 2010 & Action, Science-fiction \\
-        2 & Titanic & 1997 & Drame, Romance \\
-        3 & Interstellar & 2014 & Drame, Science-fiction \\
-        4 & Princess Mononoke & 1997 & Animation \\
-        \bottomrule
-    \end{tabularx}
+\centering
+\caption{Résultat Q2 pour \texttt{:mot = Inception}}
+\label{tab:resultat-q2}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{ID} & \textbf{Titre} & \textbf{Année} & \textbf{Genres} \\
+\midrule
+1 & Inception & 2010 & Action, Science-fiction \\
+\bottomrule
+\end{tabular}
 \end{table}
 
-\lstinputlisting[style=sqlstyle, caption={Recherche d'un film par mot-clé avec genres (Q2)}, label={lst:q2}, firstline=19, lastline=30]{../../sql/03_queries.sql}
+\textbf{Q6/Q7} (agrégation) : \texttt{AVG}/\texttt{COUNT} + \texttt{GROUP BY}. Q6 (JOIN) alimente le classement ; Q7 (LEFT JOIN) conserve les films sans note.
 
 \begin{table}[H]
-    \centering
-    \caption{Résultat de Q2 pour \texttt{:mot = Inception} (jeu initial)}
-    \label{tab:resultat-q2}
-    \small
-    \begin{tabularx}{0.95\textwidth}{@{}c l l X@{}}
-        \toprule
-        \textbf{Id} & \textbf{Titre} & \textbf{Année} & \textbf{Genres} \\
-        \midrule
-        1 & Inception & 2010 & Action, Science-fiction \\
-        \bottomrule
-    \end{tabularx}
+\centering
+\caption{Résultat Q6 sur le jeu initial}
+\label{tab:resultat-q6}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{ID} & \textbf{Titre} & \textbf{Moyenne} & \textbf{Nb notes} \\
+\midrule
+3 & Interstellar & 5 & 1 \\
+1 & Inception & 4,5 & 2 \\
+2 & Titanic & 3 & 1 \\
+\bottomrule
+\end{tabular}
 \end{table}
 
-\section{Jointures}
-
-La requête Q5 relie les tables \texttt{NOTE}, \texttt{FILM} et \texttt{UTILISATEUR} pour afficher les évaluations d'un film donné avec le nom de l'utilisateur ; sa formulation complète figure dans l'extrait~\ref{lst:full-queries} en annexe~A. Le tableau~\ref{tab:resultat-q5} montre les deux notes présentes sur Inception dans le jeu initial.
-
-\begin{table}[H]
-    \centering
-    \caption{Résultat de Q5 sur Inception (jeu initial)}
-    \label{tab:resultat-q5}
-    \small
-    \begin{tabularx}{0.9\textwidth}{@{}l l c X@{}}
-        \toprule
-        \textbf{Film} & \textbf{Utilisateur} & \textbf{Note} & \textbf{Commentaire} \\
-        \midrule
-        Inception & Bob & 4 & Tres bien \\
-        Inception & Alice & 5 & Excellent film ! \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-\section{Agrégations et regroupements}
-
-Les fonctions d'agrégation permettent de calculer des indicateurs : moyenne (\texttt{AVG}), nombre de notes (\texttt{COUNT}), regroupement (\texttt{GROUP BY}). La requête Q6 calcule la moyenne par film ; Q8 filtre les films ayant une moyenne supérieure ou égale à 4 avec \texttt{HAVING}. Les deux requêtes sont reproduites dans l'extrait~\ref{lst:full-queries} en annexe~A.
-
-\begin{table}[H]
-    \centering
-    \caption{Résultat de Q6 sur le jeu initial}
-    \label{tab:resultat-q6}
-    \small
-    \begin{tabular}{@{}l c c@{}}
-        \toprule
-        \textbf{Film} & \textbf{Moyenne} & \textbf{Nombre de notes} \\
-        \midrule
-        Interstellar & 5 & 1 \\
-        Inception & 4,5 & 2 \\
-        Titanic & 3 & 1 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\begin{table}[H]
-    \centering
-    \caption{Résultat de Q8 sur le jeu initial}
-    \label{tab:resultat-q8}
-    \small
-    \begin{tabular}{@{}l c@{}}
-        \toprule
-        \textbf{Film} & \textbf{Moyenne} \\
-        \midrule
-        Interstellar & 5 \\
-        Inception & 4,5 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-\section{Classement par note moyenne}
-
-Deux variantes sont utilisées selon le besoin :
-\begin{itemize}
-    \item \textbf{Q6 (JOIN)} : ne retourne que les films ayant au moins une note (utilisée pour le classement \og meilleurs films \fg{}). La fonction Python ajoute un départage par \texttt{f.titre} ;
-    \item \textbf{Q7 (LEFT JOIN)} : inclut aussi les films sans note, avec \texttt{NULLS LAST}.
-\end{itemize}
-
-La variante Q7, qui utilise \texttt{LEFT JOIN} avec \texttt{NULLS LAST}, est également reproduite dans l'extrait~\ref{lst:full-queries} en annexe~A. Son résultat est donné dans le tableau~\ref{tab:resultat-q7}.
-
-\begin{table}[H]
-    \centering
-    \caption{Résultat de Q7 sur le jeu initial}
-    \label{tab:resultat-q7}
-    \small
-    \begin{tabular}{@{}l c c@{}}
-        \toprule
-        \textbf{Film} & \textbf{Moyenne} & \textbf{Nombre de notes} \\
-        \midrule
-        Interstellar & 5 & 1 \\
-        Inception & 4,5 & 2 \\
-        Titanic & 3 & 1 \\
-        Princess Mononoke & --- & 0 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+\noindent Q5, Q8, Q9 et Q10 suivent la même logique de jointure, de filtrage par \texttt{HAVING} et d'agrégation par \texttt{GROUP BY} ; leurs résultats sont résumés dans le tableau~\ref{tab:synthese-requetes}.

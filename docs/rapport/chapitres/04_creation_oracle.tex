@@ -52,7 +52,7 @@ Les tables sont créées dans un ordre compatible avec les dépendances référe
 
 Les types Oracle utilisés sont notamment \texttt{NUMBER} (identifiants, note, année), \texttt{VARCHAR2} (libellés, titre, e-mail, commentaire) et \texttt{DATE} (date de publication). Les clés primaires sont générées automatiquement avec \texttt{GENERATED ALWAYS AS IDENTITY}.
 
-Le script complet \texttt{01\_schema.sql} est reproduit en annexe~A (extrait~\ref{lst:full-schema}). La table \texttt{FILM\_GENRE} porte une clé primaire composée et deux clés étrangères ; la table \texttt{NOTE} vérifie que \texttt{valeur\_note} est un entier entre 1 et 5.
+Le script complet \texttt{01\_schema.sql} est fourni dans le dossier \texttt{sql/} du livrable ; son rôle est décrit en annexe~A (tableau~\ref{tab:scripts-sql}). La table \texttt{FILM\_GENRE} porte une clé primaire composée et deux clés étrangères ; la table \texttt{NOTE} vérifie que \texttt{valeur\_note} est un entier entre 1 et 5.
 
 \section{Contraintes}
 
@@ -78,24 +78,15 @@ Les contraintes effectivement définies dans le script sont récapitulées dans 
 
 \section{Preuve de l'intégrité de domaine}
 
-Pour vérifier que la contrainte \texttt{ck\_note\_valeur} n'est pas seulement déclarée mais bien appliquée, une insertion avec une note égale à 9 a été exécutée sur la base après la création du schéma. Oracle a refusé l'opération et affiché le message suivant :
+Pour vérifier que la contrainte \texttt{ck\_note\_valeur} n'est pas seulement déclarée mais bien appliquée, une insertion dans \texttt{NOTE} avec \texttt{valeur\_note = 9} (film~1, utilisateur~1, commentaire \og Test invalide\fg{}) a été exécutée sur la base après la création du schéma. Oracle a refusé l'opération avec le message réel :
 
-\begin{lstlisting}[style=sqlstyle, caption={Insertion d'une note invalide refusée par Oracle}, label={lst:erreur-note-9}]
-INSERT INTO note (valeur_note, commentaire, id_film, id_utilisateur)
-VALUES (9, 'Test invalide', 1, 1);
+\noindent\texttt{ORA-02290: check constraint (MOVIE\_APP.CK\_NOTE\_VALEUR) violated}
 
-ORA-02290: check constraint (MOVIE_APP.CK_NOTE_VALEUR) violated
-\end{lstlisting}
-
-\noindent Le message a été observé lors de l'exécution réelle de l'instruction via le pilote Python \texttt{oracledb} ; SQL Developer affiche le même code \texttt{ORA-02290}. L'insertion ayant échoué, aucune ligne n'a été ajoutée et la transaction a été annulée. Le nom \texttt{CK\_NOTE\_VALEUR} dans le message confirme directement le nommage décrit au chapitre~3 : l'erreur désigne la règle enfreinte sans avoir à consulter le catalogue des contraintes.
+\noindent Ce message a été observé lors de l'exécution via le pilote Python \texttt{oracledb} ; SQL Developer afficherait le même code \texttt{ORA-02290}. L'insertion ayant échoué, aucune ligne n'a été ajoutée et la transaction a été annulée. Le nom \texttt{CK\_NOTE\_VALEUR} confirme directement le nommage décrit au chapitre~3 : l'erreur désigne la règle enfreinte sans consulter le catalogue des contraintes.
 
 \section{Migration d'une base existante}
 
-Si la base Oracle a déjà été créée avec une colonne \texttt{valeur\_note} de type \texttt{NUMBER(2,1)} (version antérieure acceptant les décimales), il faut la convertir avant d'utiliser l'application :
-
-\begin{lstlisting}[style=sqlstyle, caption={Migration vers une note entière}, label={lst:migration-note}]
-ALTER TABLE note MODIFY (valeur_note NUMBER(1));
-\end{lstlisting}
+Si la base Oracle a déjà été créée avec une colonne \texttt{valeur\_note} de type \texttt{NUMBER(2,1)} (version antérieure acceptant les décimales), il faut la convertir avant d'utiliser l'application, à l'aide de la commande \texttt{ALTER TABLE note MODIFY (valeur\_note NUMBER(1));}.
 
 Après cette commande, la note est un entier compris entre 1 et 5, conformément au script \texttt{01\_schema.sql} et à l'application Python. Les évaluations déjà enregistrées avec une valeur décimale doivent être vérifiées : Oracle arrondit la valeur lors du changement de type.
 
@@ -110,4 +101,4 @@ Le script \texttt{02\_seed.sql} insère un jeu de données cohérent pour tester
     \item \textbf{4 évaluations} : Inception (5/5 par Alice, 4/5 par Bob), Titanic (3/5 par Alice), Interstellar (5/5 par Mohamed), avec commentaires.
 \end{itemize}
 
-Le détail des insertions est donné par l'extrait~\ref{lst:full-seed} en annexe~A : les genres et les films sont insérés d'abord, puis les liaisons \texttt{FILM\_GENRE} sont obtenues par \texttt{INSERT...SELECT} afin de récupérer les identifiants générés automatiquement.
+Le détail des insertions est décrit en annexe~A (tableau~\ref{tab:scripts-sql}) et se trouve dans \texttt{sql/02\_seed.sql} : les genres et les films sont insérés d'abord, puis les liaisons \texttt{FILM\_GENRE} sont obtenues par \texttt{INSERT...SELECT} afin de récupérer les identifiants générés automatiquement.

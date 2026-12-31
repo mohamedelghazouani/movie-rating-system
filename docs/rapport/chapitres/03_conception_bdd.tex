@@ -3,111 +3,77 @@
 % ============================================================
 \chapter{Conception de la base de données}
 
-Ce chapitre présente la démarche de conception de la base de données du système \textit{Movie Rating System}, depuis le modèle conceptuel jusqu'au modèle logique relationnel.
+\section{Modèle conceptuel (MCD)}
 
-\section{Modèle conceptuel de données (MCD)}
+Le MCD comporte \textbf{quatre entités} : \texttt{FILM} (id\_film, titre, annee\_sortie), \texttt{GENRE} (id\_genre, libelle\_genre), \texttt{UTILISATEUR} (id\_utilisateur, nom\_utilisateur, email) et \texttt{NOTE} (id\_note, valeur\_note entière comprise entre 1 et 5, commentaire, date\_publication).
 
-Le Modèle Conceptuel de Données (MCD) décrit les entités du système et les associations entre elles, indépendamment de l'implémentation technique. Le modèle retenu comporte \textbf{quatre entités} :
-
+Il comporte \textbf{trois associations} :
 \begin{itemize}
-    \item \textbf{FILM} : identifiant (\texttt{id\_film}), titre, année de sortie.
-    \item \textbf{GENRE} : identifiant (\texttt{id\_genre}), libellé du genre.
-    \item \textbf{UTILISATEUR} : identifiant (\texttt{id\_utilisateur}), nom d'utilisateur, e-mail.
-    \item \textbf{NOTE} : identifiant (\texttt{id\_note}), valeur de la note (entier de 1 à 5), commentaire, date de publication.
-\end{itemize}
-
-Il comporte également \textbf{trois associations}, avec les cardinalités suivantes :
-
-\begin{itemize}
-    \item \textbf{APPARTIENT} entre \textbf{FILM} et \textbf{GENRE} : association de type N,N (cardinalités (0,N) de part et d'autre). Un film peut appartenir à plusieurs genres et un genre peut être associé à plusieurs films.
-    \item \textbf{ÉMET} entre \textbf{UTILISATEUR} et \textbf{NOTE} : cardinalités (1,1) du côté \textbf{UTILISATEUR} et (0,N) du côté \textbf{NOTE}. Un utilisateur peut émettre de 0 à N notes ; une note est émise par exactement un utilisateur.
-    \item \textbf{CONCERNE} entre \textbf{NOTE} et \textbf{FILM} : cardinalités (1,1) du côté \textbf{FILM} et (0,N) du côté \textbf{NOTE}. Un film peut être concerné par de 0 à N notes ; une note concerne exactement un film.
+    \item \texttt{APPARTIENT} (N,N) entre \texttt{FILM} et \texttt{GENRE}, de cardinalités (0,N) des deux côtés ;
+    \item \texttt{ÉMET} (1,N) : un utilisateur émet de 0 à N notes, chaque note est émise par exactement un utilisateur ;
+    \item \texttt{CONCERNE} (1,N) : un film reçoit de 0 à N notes, chaque note concerne exactement un film.
 \end{itemize}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\textwidth]{figures/MCD.png}
-    \caption{Modèle conceptuel de données (MCD) : quatre entités, trois associations}
+    \includegraphics[width=0.72\textwidth]{figures/MCD.png}
+    \caption{MCD : quatre entités, trois associations}
     \label{fig:mcd}
 \end{figure}
 
 \noindent{\small\textit{Source : énoncé du mini-projet.}}
 
-\section{Règles de passage du MCD au MLD}
+\section{Passage au modèle logique (MLD)}
 
-La traduction du MCD en Modèle Logique de Données (MLD) relationnel suit les règles classiques, appliquées ici à chaque élément du modèle.
+Chaque entité devient une table avec sa clé primaire. L'association \texttt{APPARTIENT} (N,N) devient la table de jonction \texttt{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre}) ; \texttt{ÉMET} et \texttt{CONCERNE} ajoutent les clés étrangères \texttt{\#id\_utilisateur} et \texttt{\#id\_film} dans \texttt{NOTE} (toutes deux \texttt{NOT NULL}).
 
-\subsection{Entités}
-
-Chaque entité devient une relation (table) dont les attributs deviennent des colonnes et dont l'identifiant devient la clé primaire :
+Les cinq relations obtenues (clés primaires soulignées, clés étrangères précédées de \#) sont les suivantes :
 \begin{itemize}
-    \item \texttt{FILM}(\underline{id\_film}, titre, annee\_sortie)
-    \item \texttt{GENRE}(\underline{id\_genre}, libelle\_genre)
-    \item \texttt{UTILISATEUR}(\underline{id\_utilisateur}, nom\_utilisateur, email)
-    \item \texttt{NOTE}(\underline{id\_note}, valeur\_note, commentaire, date\_publication)
-\end{itemize}
-
-\subsection{Association APPARTIENT (N,N)}
-
-Une association de type N,N se traduit par une table de jonction dont la clé primaire est composée des clés primaires des deux entités reliées. L'association \texttt{APPARTIENT} donne donc la relation \texttt{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre}) : chaque paire (film, genre) est unique et les deux colonnes sont des clés étrangères vers \texttt{FILM} et \texttt{GENRE}.
-
-\subsection{Association ÉMET (1,N)}
-
-Une association de type 1,N se traduit par une clé étrangère placée du côté N, c'est-à-dire dans la relation qui porte la cardinalité multiple. Pour \texttt{ÉMET}, la clé \texttt{id\_utilisateur} est ajoutée à \texttt{NOTE}. Elle est \texttt{NOT NULL} car la cardinalité (1,1) du côté \texttt{UTILISATEUR} impose qu'une note appartienne à un utilisateur existant.
-
-\subsection{Association CONCERNE (1,N)}
-
-De la même manière, l'association \texttt{CONCERNE} se traduit par l'ajout de la clé étrangère \texttt{id\_film} dans \texttt{NOTE}, elle aussi \texttt{NOT NULL} : une note concerne exactement un film, tandis qu'un film peut avoir de 0 à N notes.
-
-\section{Modèle logique de données (MLD)}
-
-Le MLD obtenu est le suivant (clés primaires soulignées, clés étrangères précédées de \#) :
-
-\begin{itemize}
-    \item \textbf{GENRE}(\underline{id\_genre}, libelle\_genre)
-    \item \textbf{FILM}(\underline{id\_film}, titre, annee\_sortie)
-    \item \textbf{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre})
-    \item \textbf{UTILISATEUR}(\underline{id\_utilisateur}, nom\_utilisateur, email)
-    \item \textbf{NOTE}(\underline{id\_note}, valeur\_note, commentaire, date\_publication,\\
-          \hspace*{1.8em}\#id\_film, \#id\_utilisateur)
+    \item \texttt{GENRE}(\underline{id\_genre}, libelle\_genre) ;
+    \item \texttt{FILM}(\underline{id\_film}, titre, annee\_sortie) ;
+    \item \texttt{FILM\_GENRE}(\underline{\#id\_film}, \underline{\#id\_genre}) ;
+    \item \texttt{UTILISATEUR}(\underline{id\_utilisateur}, nom\_utilisateur, email) ;
+    \item \texttt{NOTE}(\underline{id\_note}, valeur\_note, commentaire,\newline\hspace*{1.5em}date\_publication, \#id\_film, \#id\_utilisateur).
 \end{itemize}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.90\textwidth]{figures/MLD.png}
-    \caption{Modèle logique de données (MLD)}
+    \includegraphics[width=0.72\textwidth]{figures/MLD.png}
+    \caption{MLD relationnel}
     \label{fig:mld}
 \end{figure}
 
-\section{Dictionnaire de données}
-
-Le tableau~\ref{tab:dictionnaire} décrit les colonnes du schéma relationnel retenu. Il complète le MLD en précisant les types Oracle, les contraintes portées par chaque colonne et leur rôle fonctionnel.
+\section{Dictionnaire et clés}
 
 \begin{table}[H]
     \centering
-    \caption{Dictionnaire de données du schéma relationnel}
+    \caption{Dictionnaire de données}
     \label{tab:dictionnaire}
     \scriptsize
-    \begin{tabularx}{\textwidth}{@{}p{2.5cm} p{2.4cm} p{2.7cm} X X@{}}
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}
+                                   >{\raggedright\arraybackslash}p{3.0cm}
+                                   >{\raggedright\arraybackslash}p{2.3cm}
+                                   >{\raggedright\arraybackslash}X@{}}
         \toprule
-        \textbf{Table} & \textbf{Colonne} & \textbf{Type} & \textbf{Contrainte} & \textbf{Rôle} \\
+        \textbf{Table} & \textbf{Colonne} & \textbf{Type} & \textbf{Contrainte} \\
         \midrule
-        GENRE & \texttt{id\_genre} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique du genre. \\
-        GENRE & \texttt{libelle\_genre} & VARCHAR2(50) & NOT NULL, UNIQUE & Libellé du genre (Action, Drame, \ldots). \\
-        FILM & \texttt{id\_film} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique du film. \\
-        FILM & \texttt{titre} & VARCHAR2(200) & NOT NULL & Titre du film. \\
-        FILM & \texttt{annee\_sortie} & NUMBER(4) & NOT NULL, CHECK \texttt{ck\_annee\_sortie} (1888--2100) & Année de sortie du film. \\
-        FILM\_GENRE & \texttt{id\_film} & NUMBER & NOT NULL, PK composée, FK $\rightarrow$ FILM, CASCADE & Film de la liaison. \\
-        FILM\_GENRE & \texttt{id\_genre} & NUMBER & NOT NULL, PK composée, FK $\rightarrow$ GENRE & Genre de la liaison. \\
-        UTILISATEUR & \texttt{id\_utilisateur} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique de l'utilisateur. \\
-        UTILISATEUR & \texttt{nom\_utilisateur} & VARCHAR2(100) & NOT NULL & Nom affiché dans les évaluations. \\
-        UTILISATEUR & \texttt{email} & VARCHAR2(150) & NOT NULL, UNIQUE & Adresse électronique, identifiant de connexion. \\
-        NOTE & \texttt{id\_note} & NUMBER & PK, IDENTITY, NOT NULL & Identifiant unique de l'évaluation. \\
-        NOTE & \texttt{valeur\_note} & NUMBER(1) & NOT NULL, CHECK \texttt{ck\_note\_valeur} (1--5) & Note entière attribuée au film. \\
-        NOTE & \texttt{commentaire} & VARCHAR2(500) & facultatif & Commentaire libre de l'utilisateur. \\
-        NOTE & \texttt{date\_publication} & DATE & NOT NULL, DEFAULT SYSDATE & Date d'émission de la note. \\
-        NOTE & \texttt{id\_film} & NUMBER & NOT NULL, FK $\rightarrow$ FILM, CASCADE & Film évalué. \\
-        NOTE & \texttt{id\_utilisateur} & NUMBER & NOT NULL, FK $\rightarrow$ UTILISATEUR & Auteur de l'évaluation. \\
+        GENRE & \texttt{id\_genre} & NUMBER & PK IDENTITY \\
+        GENRE & \texttt{libelle\_genre} & VARCHAR2(50) & NOT NULL, UNIQUE \\
+        FILM & \texttt{id\_film} & NUMBER & PK IDENTITY \\
+        FILM & \texttt{titre} & VARCHAR2(200) & NOT NULL \\
+        FILM & \texttt{annee\_sortie} & NUMBER(4) & NOT NULL, \texttt{ck\_annee\_sortie} (1888--2100) \\
+        FILM\_GENRE & \texttt{id\_film} & NUMBER & PK composée, FK $\rightarrow$ FILM CASCADE \\
+        FILM\_GENRE & \texttt{id\_genre} & NUMBER & PK composée, FK $\rightarrow$ GENRE \\
+        UTILISATEUR & \texttt{id\_utilisateur} & NUMBER & PK IDENTITY \\
+        UTILISATEUR & \texttt{nom\_utilisateur} & VARCHAR2(100) & NOT NULL \\
+        UTILISATEUR & \texttt{email} & VARCHAR2(150) & NOT NULL, UNIQUE \\
+        NOTE & \texttt{id\_note} & NUMBER & PK IDENTITY \\
+        NOTE & \texttt{valeur\_note} & NUMBER(1) & NOT NULL, \texttt{ck\_note\_valeur} (1--5) \\
+        NOTE & \texttt{commentaire} & VARCHAR2(500) & facultatif \\
+        NOTE & \texttt{date\_publication} & DATE & NOT NULL, DEFAULT SYSDATE \\
+        NOTE & \texttt{id\_film} & NUMBER & NOT NULL, FK $\rightarrow$ FILM CASCADE \\
+        NOTE & \texttt{id\_utilisateur} & NUMBER & NOT NULL, FK $\rightarrow$ UTILISATEUR \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -115,50 +81,8 @@ Le tableau~\ref{tab:dictionnaire} décrit les colonnes du schéma relationnel re
 \section{Justifications de conception}
 \label{sec:justifications-conception}
 
-\subsection{Table de jonction FILM\_GENRE et première forme normale}
-
-Un film peut appartenir à plusieurs genres (Inception relève à la fois d'Action et de Science-fiction). Stocker ces genres dans une seule colonne du type \texttt{genres VARCHAR2} contenant par exemple \texttt{'Action, Science-fiction'} violerait la \textbf{première forme normale (1FN)} : le domaine d'une colonne relationnelle doit être atomique, c'est-à-dire une valeur indivisible, et non une liste de valeurs. Une telle colonne empêcherait en outre de déclarer une clé étrangère vers \texttt{GENRE}, rendrait la recherche par genre dépendante de \texttt{LIKE} et rendrait impossible la garantie que chaque genre cité existe réellement.
-
-La table de jonction \texttt{FILM\_GENRE}(\texttt{id\_film}, \texttt{id\_genre}) résout ce problème : chaque ligne contient un couple atomique, la clé primaire composée interdit les doublons, et les deux clés étrangères garantissent l'existence du film et du genre. Cette dissociation traduit directement l'association (0,N)--(0,N) \texttt{APPARTIENT} du MCD et permet des requêtes simples par jointure (Q1, Q2, Q9).
-
-\subsection{Propagation des suppressions : CASCADE sur FILM, pas sur UTILISATEUR}
-
-Les clés étrangères vers \texttt{FILM} (\texttt{fk\_fg\_film} et \texttt{fk\_note\_film}) déclarent \texttt{ON DELETE CASCADE}. Un genre associé à un film et une note portant sur un film sont des données \emph{dépendantes} : elles n'ont pas de sens si le film disparaît. La suppression doit donc les effacer avec lui, sinon la base conserverait des liaisons et des évaluations orphelines qui fausseraient les classements (moyennes calculées sur des films inexistants).
-
-En revanche, la clé étrangère \texttt{fk\_note\_user} vers \texttt{UTILISATEUR} ne comporte pas de \texttt{CASCADE}. Un utilisateur est une entité autonome et ses notes ont une valeur historique : supprimer un compte ne doit pas effacer silencieusement toutes ses évaluations, qui contribuent aux moyennes affichées. Le comportement par défaut (\texttt{ON DELETE NO ACTION}) refuse donc la suppression tant que des notes référencent l'utilisateur ; le traitement explicite consiste d'abord à anonymiser ou à transférer puis à supprimer les notes concernées. Le même raisonnement s'applique à \texttt{fk\_fg\_genre} : la suppression d'un genre est refusée s'il est encore utilisé, ce qui évite de modifier la signification des films existants.
-
-\subsection{Nommage des contraintes de domaine}
-
-Les deux contraintes \texttt{CHECK} sont nommées \texttt{ck\_annee\_sortie} (année entre 1888 et 2100) et \texttt{ck\_note\_valeur} (note entière entre 1 et 5). Un nom explicite rend les messages d'erreur Oracle directement exploitables : une violation affiche \texttt{ORA-02290: check constraint (CK\_NOTE\_VALEUR) violated}, ce qui identifie la règle enfreinte sans avoir à interroger le catalogue \texttt{USER\_CONSTRAINTS}. Les clés étrangères et les clés primaires sont également nommées dans le script (\texttt{pk\_film\_genre}, \texttt{fk\_note\_film}, \texttt{fk\_note\_user}, etc.) pour la même raison.
-
-\section{Clés primaires et clés étrangères}
-
-Les clés primaires identifient de manière unique chaque enregistrement. Les clés étrangères assurent les liens entre les tables et garantissent la cohérence référentielle.
-
-\begin{table}[H]
-    \centering
-    \caption{Clés primaires et clés étrangères (schéma final)}
-    \label{tab:cles}
-    \small
-    \begin{tabularx}{\textwidth}{@{}l l X@{}}
-        \toprule
-        \textbf{Table} & \textbf{Clé primaire} & \textbf{Clé(s) étrangère(s)} \\
-        \midrule
-        GENRE & id\_genre & --- \\
-        FILM & id\_film & --- \\
-        FILM\_GENRE & (id\_film, id\_genre) & id\_film $\rightarrow$ FILM(id\_film), id\_genre $\rightarrow$ GENRE(id\_genre) \\
-        UTILISATEUR & id\_utilisateur & --- \\
-        NOTE & id\_note & id\_film $\rightarrow$ FILM(id\_film), id\_utilisateur $\rightarrow$ UTILISATEUR(id\_utilisateur) \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-\section{Contraintes d'intégrité}
-
-Les contraintes définies dans le script SQL garantissent la qualité et la cohérence des données :
 \begin{itemize}
-    \item \textbf{Intégrité d'entité} : chaque table possède une clé primaire (\texttt{IDENTITY}) non nulle et unique.
-    \item \textbf{Intégrité référentielle} : \texttt{FILM\_GENRE} référence \texttt{FILM} et \texttt{GENRE} ; \texttt{NOTE} référence \texttt{FILM} et \texttt{UTILISATEUR}. Les suppressions sur \texttt{FILM} sont propagées (\texttt{ON DELETE CASCADE}) vers \texttt{FILM\_GENRE} et \texttt{NOTE}.
-    \item \textbf{Intégrité de domaine} : la note (type \texttt{NUMBER(1)}) est contrôlée par \texttt{ck\_note\_valeur} (valeur entre 1 et 5) et l'année de sortie par \texttt{ck\_annee\_sortie} (1888--2100). Ces noms apparaissent dans les messages d'erreur Oracle (section~\ref{sec:justifications-conception}).
-    \item \textbf{Contraintes d'unicité / obligation} : \texttt{libelle\_genre} est \texttt{UNIQUE} et \texttt{NOT NULL} ; \texttt{email} est \texttt{UNIQUE} et \texttt{NOT NULL} ; les champs obligatoires (\texttt{titre}, \texttt{nom\_utilisateur}, \texttt{valeur\_note}, clés étrangères de \texttt{NOTE}) sont \texttt{NOT NULL}.
+    \item \textbf{1FN et table de jonction} : stocker \texttt{'Action, Science-fiction'} dans une colonne unique violerait la première forme normale (valeur non atomique), empêcherait la création d'une clé étrangère vers \texttt{GENRE} et obligerait à filtrer par \texttt{LIKE}. \texttt{FILM\_GENRE} donne un couple atomique par ligne, une clé primaire composée qui interdit les doublons et deux clés étrangères qui garantissent l'existence du film et du genre.
+    \item \textbf{Propagation des suppressions} : \texttt{ON DELETE CASCADE} sur les clés étrangères vers \texttt{FILM} (\texttt{fk\_fg\_film}, \texttt{fk\_note\_film}) supprime les liaisons et les notes dépendantes du film ; aucun \texttt{CASCADE} n'est défini vers \texttt{UTILISATEUR} ni \texttt{GENRE}, de sorte que la suppression d'un utilisateur ou d'un genre référencé est refusée, ce qui préserve l'historique des évaluations.
+    \item \textbf{Contraintes nommées} : \texttt{ck\_annee\_sortie} et \texttt{ck\_note\_valeur} rendent les messages Oracle explicites (voir \texttt{ORA-02290} au chapitre~4) ; les clés primaires et étrangères sont également nommées dans \texttt{01\_schema.sql}.
 \end{itemize}
