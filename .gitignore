@@ -228,3 +228,9 @@ __marimo__/
 # Secrets : ne jamais envoyer sur GitHub
 config.py
 .env
+
+# Temporaires et artefacts LaTeX
+docs/rapport/main_*.txt
+docs/rapport/build_*.log
+docs/rapport/chapitres.zip
+docs/rapport/build*/
